@@ -205,7 +205,7 @@ async function api(path,body){
    const row=rows[0];return {...(row?.document||{}),online:Boolean(row?.document?.online&&Date.now()-Date.parse(row.heartbeat)<60000),jobs:jobs.map(summary)};
  }
  if(path==='/api/jobs'&&body){
-   const latest=await api('/api/state');if(!latest.online)throw Error('Компьютер не на связи. Команда не отправлена.'); if(body.action==='report'&&latest.reportDateVersion!==29)throw Error('Для выбора даты обновите скрипт на компьютере до v29. Отчёт не запущен.');
+   const latest=await api('/api/state');if(!latest.online)throw Error('Компьютер не на связи. Команда не отправлена.'); if(body.action==='report'&&latest.reportDateVersion!==29)throw Error('Для выбора даты обновите скрипт на компьютере до v29. Отчёт не запущен.'); if(body.action==='schedule'&&Object.hasOwn(body,'dateMode')&&latest.scheduleDateVersion!==30)throw Error('Для сохранения даты назначения запустите новый скрипт v30 на компьютере.');
    if(latest.jobs.filter(j=>['queued','running'].includes(j.status)).length>=10)throw Error('Очередь занята. Дождитесь выполнения.');
    const bytes=crypto.getRandomValues(new Uint8Array(16));const id=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
    const rows=await rest('gkh_jobs','POST',{id,body});if(rows[0]?.id!==id)throw Error('Команда не подтверждена сервером.');return {id};
@@ -256,7 +256,40 @@ if(page==='report'){
 if(page==='remaining'){ $('pageInfo').textContent='Список невыполненных адресов по выбранному участку.';let areas=field('Участок',optionSelect('area',[]));function update(){areas.replaceChildren();for(let a of ['oot','cross'].includes(cat.value)?['odh']:['1','2','3','4',...(['roof','canopy','water'].includes(cat.value)?['chuk']:[]),'unknown'])areas.append(el('option',{value:a},areaName(a)))}cat.onchange=update;update();btn('Показать остаток',()=>submit({action:'remaining',type:cat.value,area:areas.value}));}
 if(page==='binding'){ $('pageInfo').textContent='Введите адрес. Здесь появятся совпадения и текущий участок. Изменяется только справочник отчётов, не задачи в РегионСити.';let addr=field('Адрес',el('input',{id:'address',placeholder:'Рижский проезд 5'}));btn('Найти адрес',()=>submit({action:'binding_search',type:cat.value,address:addr.value}));}
 if(page==='assignment'){ $('pageInfo').textContent='Сначала робот найдёт задачи. Изменение исполнителя — только после подтверждения списка.';let date=field('Дата',el('input',{type:'date',id:'date',value:localDay()}));let addr=field('Адрес',el('input',{id:'address',placeholder:'Рижский проезд 5'}));let executor=field('Новый исполнитель (как на сайте)',el('input',{id:'executor',placeholder:'Фамилия Имя'}));btn('Найти задачи',()=>submit({action:'assign_preview',type:cat.value,date:date.value,address:addr.value,executor:executor.value}));}
-if(page==='schedule'){ $('pageInfo').textContent='Настройки синхронизируются с MAX. Время московское.';let enabled=field('Режим',optionSelect('enabled',[['yes','Автоматически'],['no','Только вручную']]));let start=field('Начало',el('input',{id:'start',type:'time',value:'05:00'})),end=field('Окончание',el('input',{id:'end',type:'time',value:'19:00'})),interval=field('Интервал, минут',el('input',{id:'interval',type:'number',min:5,max:1440,value:30}));box.append(el('label',{},'Дни недели'));let days=el('div',{className:'days'});['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].forEach((t,i)=>{let l=el('label'),b=el('input',{type:'checkbox',value:i+1,checked:true});l.append(b,document.createTextNode(t));days.append(l)});box.append(days);function loadRule(){let r=state?.schedule?.[cat.value];if(!r)return;const fmt=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');enabled.value=r.enabled?'yes':'no';start.value=fmt(r.start);end.value=fmt(r.end);interval.value=r.interval;days.querySelectorAll('input').forEach(i=>i.checked=r.days.includes(+i.value))}cat.onchange=loadRule;loadRule();btn('Сохранить расписание',()=>submit({action:'schedule',type:cat.value,enabled:enabled.value==='yes',start:start.value,end:end.value,interval:+interval.value,days:[...days.querySelectorAll('input:checked')].map(i=>+i.value)}));}
+if(page==='schedule'){
+ $('pageInfo').textContent='Настройки общие с MAX. Время московское.';
+ let enabled=field('Режим',optionSelect('enabled',[['yes','Автоматически'],['no','Только вручную']]));
+ const datePanel=el('div',{className:'hidden'});box.append(datePanel);
+ const dateMode=field('Дата назначения задач',optionSelect('dateMode',[['today','Сегодня (автоматически)'],['fixed','Фиксированная дата']]),datePanel);
+ const dateBox=el('div',{className:'hidden'});datePanel.append(dateBox);
+ const assignmentDate=field('Дата назначения',el('input',{id:'assignmentDate',type:'date',value:localDay()}),dateBox);
+ const dateHelp=el('p',{className:'muted'});datePanel.append(dateHelp);
+ function showDate(){dateBox.classList.toggle('hidden',dateMode.value!=='fixed');dateHelp.textContent=dateMode.value==='fixed'?'Каждая автоматическая выгрузка использует выбранную дату до её изменения.':'Дата меняется автоматически каждый день по Москве.'}
+ dateMode.onchange=showDate;
+ btn('Сбросить на сегодня',async()=>{dateMode.value='today';showDate();note('Выбрано «Сегодня». Нажмите «Сохранить расписание».')},'secondary',dateBox);
+ const upgrade=el('p',{className:'muted hidden'},'Для изменения даты назначения запустите скрипт v30 на рабочем ПК.');box.append(upgrade);
+ let start=field('Начало',el('input',{id:'start',type:'time',value:'05:00'})),end=field('Окончание',el('input',{id:'end',type:'time',value:'19:00'})),interval=field('Интервал, минут',el('input',{id:'interval',type:'number',min:5,max:1440,value:30}));
+ box.append(el('label',{},'Дни недели'));let days=el('div',{className:'days'});['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].forEach((t,i)=>{let l=el('label'),b=el('input',{type:'checkbox',value:i+1,checked:true});l.append(b,document.createTextNode(t));days.append(l)});box.append(days);
+ let supportsDate=false,loaded=false,loadSequence=0;
+ const save=btn('Сохранить расписание',()=>{
+  if(!loaded)throw Error('Сначала загрузите настройки робота.');
+  const selectedDays=[...days.querySelectorAll('input:checked')].map(i=>+i.value);
+  if(!selectedDays.length||!start.value||!end.value||start.value>end.value||!Number.isInteger(+interval.value)||+interval.value<5||+interval.value>1440)throw Error('Проверьте время, интервал и дни недели.');
+  const body={action:'schedule',type:cat.value,enabled:enabled.value==='yes',start:start.value,end:end.value,interval:+interval.value,days:selectedDays};
+  if(supportsDate){body.dateMode=dateMode.value;body.date=dateMode.value==='fixed'?assignmentDate.value:'';if(body.dateMode==='fixed'&&!/^\d{4}-\d{2}-\d{2}$/.test(body.date))throw Error('Выберите дату назначения.')}
+  return submit(body);
+ });
+ async function loadRule(){
+  const seq=++loadSequence,pageEpoch=epoch,key=cat.value;loaded=false;save.disabled=true;
+  if(!(await refresh())||seq!==loadSequence||pageEpoch!==epoch){if(seq===loadSequence&&pageEpoch===epoch)note('Не удалось загрузить расписание. Проверьте связь и выберите категорию заново.',true);return}
+  const r=state?.schedule?.[key];if(!state?.online||!r){note('Робот не передал расписание. Проверьте связь.',true);return}
+  const fmt=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
+  enabled.value=r.enabled?'yes':'no';start.value=fmt(r.start);end.value=fmt(r.end);interval.value=r.interval;days.querySelectorAll('input').forEach(i=>i.checked=r.days.includes(+i.value));
+  supportsDate=state.scheduleDateVersion===30;datePanel.classList.toggle('hidden',!supportsDate);upgrade.classList.toggle('hidden',supportsDate);
+  dateMode.value=r.dateMode==='fixed'?'fixed':'today';assignmentDate.value=r.date||localDay();showDate();loaded=true;save.disabled=false;clearNote();
+ }
+ cat.onchange=loadRule;loadRule();
+}
 }
 async function submit(data){clearNote();$('result').replaceChildren();let e=epoch;let j=await api('/api/jobs',data);if(e!==epoch)return;activeId=j.id;note('Команда принята в очередь.');pollJob(j.id,e)}
 async function openJob(id){navigate('home');epoch++;current='job';syncShell();$('home').classList.add('hidden');$('detail').classList.remove('hidden');$('pageTitle').textContent='Выполнение команды';$('detailIcon').setAttribute('href','#i-report');$('pageInfo').textContent='';$('formArea').replaceChildren();$('result').replaceChildren();clearNote();activeId=id;pollJob(id,epoch)}
