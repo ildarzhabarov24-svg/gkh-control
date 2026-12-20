@@ -153,6 +153,50 @@ function requireConnection(){if(!session)throw Error('Войдите в свою
 async function auth(path,data){const r=await fetch(endpoint+'/auth/v1/'+path,{method:'POST',headers:{apikey:publicKey,'Content-Type':'application/json'},body:JSON.stringify(data),cache:'no-store',credentials:'omit',redirect:'error'});if(!r.ok){const error=Error(path.includes('refresh_token')?'Не удалось обновить сеанс.':'Не удалось войти. Проверьте email и пароль.');error.status=r.status;throw error}const s=await r.json();if(!s.access_token||!s.refresh_token||!s.user?.id||!Number.isFinite(Number(s.expires_in)))throw Error('Вход не подтверждён.');s.validUntil=Date.now()+Math.max(0,Number(s.expires_in)-90)*1000;return s}
 async function token(){requireConnection();if(Date.now()<session.validUntil)return session.access_token;if(!renewing){const prior=session;renewing=auth('token?grant_type=refresh_token',{refresh_token:prior.refresh_token}).then(s=>{if(session!==prior)throw Error('Сеанс завершён.');session=s;saveSession(s);return s.access_token}).catch(e=>{if(session===prior&&[400,401,403].includes(e.status)){clearSession();navigate('connection');note('Сеанс завершён. Войдите снова.',true)}throw e}).finally(()=>renewing=null)}return renewing}
 async function rest(path,method='GET',body){let jwt=await token();const r=await fetch(endpoint+'/rest/v1/'+path,{method,headers:{apikey:publicKey,Authorization:'Bearer '+jwt,...(body?{'Content-Type':'application/json',Prefer:'return=representation'}:{})},body:body?JSON.stringify(body):undefined,cache:'no-store',credentials:'omit',redirect:'error'});if(!r.ok)throw Error(r.status===401?'Сеанс истёк. Войдите снова.':r.status===403?'Нет доступа к панели.':'Ошибка облака: HTTP '+r.status);return r.status===204?[]:r.json()}
+// Passkeys: use the browser's native WebAuthn JSON API and Supabase Auth.
+// No passwords, biometric data or private keys are stored by this integration.
+let authActionPending=false;
+function passkeySupported(){return Boolean(window.isSecureContext&&window.PublicKeyCredential&&navigator.credentials&&typeof PublicKeyCredential.parseCreationOptionsFromJSON==='function'&&typeof PublicKeyCredential.parseRequestOptionsFromJSON==='function'&&typeof PublicKeyCredential.prototype.toJSON==='function')}
+async function passkeyRequest(path,body,jwt){
+ const r=await fetch(endpoint+'/auth/v1/passkeys/'+path,{method:'POST',headers:{apikey:publicKey,'Content-Type':'application/json','X-Supabase-Api-Version':'2024-01-01',...(jwt?{Authorization:'Bearer '+jwt}:{})},body:JSON.stringify(body),cache:'no-store',credentials:'omit',redirect:'error'});
+ const data=await r.json().catch(()=>null);
+ if(!r.ok){
+  if(r.status===404||data?.error_code==='passkey_not_enabled'||/passkey.*(disabled|not enabled)|webauthn.*not enabled/i.test(data?.msg||data?.message||''))throw Error('Ключи доступа пока не включены в Supabase. Войдите с паролем.');
+  if(r.status===429)throw Error('Слишком много попыток. Попробуйте позже.');
+  throw Error('Не удалось подтвердить ключ доступа (HTTP '+r.status+'). Можно использовать пароль.');
+ }
+ if(!data)throw Error('Сервер не вернул данные ключа доступа.');
+ return data;
+}
+async function runPasskey(registration){
+ if(!passkeySupported())throw Error('Этот браузер не поддерживает ключи доступа. Используйте актуальную версию Safari или войдите с паролем.');
+ if(authActionPending)throw Error('Дождитесь завершения текущей авторизации.');
+ if(registration&&!session)throw Error('Сначала войдите с паролем.');
+ if(!registration&&session)throw Error('Вы уже вошли.');
+ authActionPending=true;
+ const owner=session?.user.id;
+ try{
+  clearNote();
+  const kind=registration?'registration':'authentication';
+  const options=await passkeyRequest(kind+'/options',{},registration?await token():null);
+  if(!options.challenge_id||!options.options)throw Error('Сервер не вернул запрос ключа доступа.');
+  const publicKeyOptions=registration?PublicKeyCredential.parseCreationOptionsFromJSON(options.options):PublicKeyCredential.parseRequestOptionsFromJSON(options.options);
+  let credential;
+  try{credential=registration?await navigator.credentials.create({publicKey:publicKeyOptions}):await navigator.credentials.get({publicKey:publicKeyOptions})}
+  catch(e){if(e.name==='NotAllowedError'||e.name==='AbortError')throw Error('Вход или создание ключа отменены. Можно повторить или использовать пароль.');throw Error('Не удалось использовать ключ доступа на этом устройстве.')}
+  if(!credential)throw Error('Подтверждение отменено.');
+  if(registration&&session?.user.id!==owner)throw Error('Сеанс завершён. Войдите снова.');
+  const result=await passkeyRequest(kind+'/verify',{challenge_id:options.challenge_id,credential:credential.toJSON()},registration?await token():null);
+  if(registration){if(!result.id)throw Error('Сервер не подтвердил сохранение ключа.');note('Ключ доступа сохранён. Теперь можно входить через Face ID или другой способ разблокировки устройства.');return}
+  if(!result.access_token||!result.refresh_token||!result.user?.id||!Number.isFinite(Number(result.expires_in)))throw Error('Вход не подтверждён.');
+  result.validUntil=Date.now()+Math.max(0,Number(result.expires_in)-90)*1000;
+  // Check the same server-side owner permission as password login, before publishing the session.
+  const allowed=await fetch(endpoint+'/rest/v1/gkh_owner?select=user_id',{headers:{apikey:publicKey,Authorization:'Bearer '+result.access_token},cache:'no-store',credentials:'omit',redirect:'error'});
+  const rows=allowed.ok?await allowed.json():[];
+  if(!Array.isArray(rows)||!rows.some(a=>a.user_id===result.user.id))throw Error('Доступ к этой панели не разрешён.');
+  session=result;saveSession(session);await refresh();navigate(session?'home':'connection');
+ }finally{authActionPending=false}
+}
 function summary(j){return {id:j.id,action:j.body?.action||j.document?.action,type:j.body?.type||j.document?.type||'',status:j.status,created:new Date(j.created).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})}}
 async function api(path,body){
  requireConnection();
@@ -186,11 +230,11 @@ async function manualRefresh(){const b=$('refresh'),label=b.querySelector('span'
 function navigate(page){epoch++;clearTimeout(timer);activeId='';current=page;selection=null;syncShell();$('home').classList.toggle('hidden',page!=='home');$('detail').classList.toggle('hidden',page==='home');document.querySelectorAll('.nav button').forEach(b=>{const selected=b.dataset.page===page;b.classList.toggle('active',selected);if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(page==='home'){refresh();window.scrollTo(0,0);return} window.scrollTo(0,0);$('pageTitle').textContent=page==='connection'&&!session?'Вход в панель':titles[page];$('detailIcon').setAttribute('href','#i-'+({report:'report',remaining:'list',binding:'pin',assignment:'swap',schedule:'calendar',connection:'settings'}[page]||'report'));$('pageInfo').textContent='';$('formArea').replaceChildren();$('result').replaceChildren();clearNote();let box=$('formArea');
 if(page==='connection'){
  $('pageInfo').textContent=session?'Вы вошли в панель. Рабочий ПК должен быть включён.':'Введите email и пароль своей учётной записи.';
- if(session){btn('Обновить статус',async()=>{await refresh();note(isOnline()?'Компьютер на связи.':'Компьютер не отвечает. Проверьте скрипт.')});btn('Выйти',async()=>{const old=session;clearSession();renderState();try{await fetch(endpoint+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:publicKey,Authorization:'Bearer '+old.access_token},cache:'no-store',credentials:'omit'})}catch{}navigate('connection')},'secondary');return}
+ if(session){if(passkeySupported()){btn('Подключить Face ID',()=>runPasskey(true),'secondary');box.append(el('p',{className:'muted'},'Ключ доступа сохраняется на устройстве. На iPhone подтверждение выполняется через Face ID или код-пароль.'))}btn('Обновить статус',async()=>{await refresh();note(isOnline()?'Компьютер на связи.':'Компьютер не отвечает. Проверьте скрипт.')});btn('Выйти',async()=>{if(authActionPending)throw Error('Дождитесь завершения авторизации.');const old=session;clearSession();renderState();try{await fetch(endpoint+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:publicKey,Authorization:'Bearer '+old.access_token},cache:'no-store',credentials:'omit'})}catch{}navigate('connection')},'secondary');return}
  const loginForm=el('form',{id:'loginForm'});loginForm.addEventListener('submit',e=>e.preventDefault());box.append(loginForm);
  let email=field('Email',el('input',{id:'email',name:'email',type:'email',autocomplete:'username',autocapitalize:'none',spellcheck:false,placeholder:'name@example.ru'}),loginForm);
  let password=field('Пароль',el('input',{id:'password',name:'password',type:'password',autocomplete:'current-password',placeholder:'Пароль панели'}),loginForm);
- const loginButton=btn('Войти',async()=>{try{session=await auth('token?grant_type=password',{email:email.value.trim(),password:password.value});password.value='';const allowed=await rest('gkh_owner?select=user_id');if(!allowed.some(a=>a.user_id===session.user.id))throw Error('Доступ к этой панели не разрешён.');saveSession(session);await refresh();navigate(session?'home':'connection')}catch(e){clearSession();renderState();throw e}},'primary',loginForm);loginButton.type='submit';return
+ const loginButton=btn('Войти',async()=>{if(authActionPending)throw Error('Дождитесь завершения текущей авторизации.');authActionPending=true;try{session=await auth('token?grant_type=password',{email:email.value.trim(),password:password.value});password.value='';const allowed=await rest('gkh_owner?select=user_id');if(!allowed.some(a=>a.user_id===session.user.id))throw Error('Доступ к этой панели не разрешён.');saveSession(session);await refresh();navigate(session?'home':'connection')}catch(e){clearSession();renderState();throw e}finally{authActionPending=false}},'primary',loginForm);loginButton.type='submit';if(passkeySupported()){btn('Войти через Face ID',()=>runPasskey(false),'secondary',loginForm);loginForm.append(el('p',{className:'muted'},'Первый раз войдите с паролем и подключите ключ доступа в разделе «Связь».'))}return
 }
 let cat=field('Вид задач',optionSelect('category',Object.entries(types).filter(([k])=>page!=='binding'||!['oot','cross'].includes(k))));
 if(page==='report'){
