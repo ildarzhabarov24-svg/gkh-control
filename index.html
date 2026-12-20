@@ -28,7 +28,7 @@ async function api(path,body){
    const row=rows[0];return {...(row?.document||{}),online:Boolean(row?.document?.online&&Date.now()-Date.parse(row.heartbeat)<60000),jobs:jobs.map(summary)};
  }
  if(path==='/api/jobs'&&body){
-   const latest=await api('/api/state');if(!latest.online)throw Error('Компьютер не на связи. Команда не отправлена.');
+   const latest=await api('/api/state');if(!latest.online)throw Error('Компьютер не на связи. Команда не отправлена.'); if(body.action==='report'&&latest.reportDateVersion!==29)throw Error('Для выбора даты обновите скрипт на компьютере до v29. Отчёт не запущен.');
    if(latest.jobs.filter(j=>['queued','running'].includes(j.status)).length>=10)throw Error('Очередь занята. Дождитесь выполнения.');
    const bytes=crypto.getRandomValues(new Uint8Array(16));const id=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
    const rows=await rest('gkh_jobs','POST',{id,body});if(rows[0]?.id!==id)throw Error('Команда не подтверждена сервером.');return {id};
@@ -51,7 +51,14 @@ if(page==='connection'){
  btn('Войти',async()=>{try{session=await auth('token?grant_type=password',{email:email.value.trim(),password:password.value});password.value='';const allowed=await rest('gkh_owner?select=user_id');if(!allowed.some(a=>a.user_id===session.user.id))throw Error('Доступ к этой панели не разрешён.');await refresh();navigate('home')}catch(e){session=null;state=null;renderState();throw e}});return
 }
 let cat=field('Вид задач',optionSelect('category',Object.entries(types).filter(([k])=>page!=='binding'||!['oot','cross'].includes(k))));
-if(page==='report'){ $('pageInfo').textContent='Свежая выгрузка и изображение отчёта. Отправка в MAX сохраняется.';let dates=el('div');box.append(dates);let date=field('Дата задач',el('input',{type:'date',id:'date',value:localDay()}),dates);let toggle=()=>dates.classList.toggle('hidden',!['roof','canopy'].includes(cat.value));cat.onchange=toggle;toggle();btn('Сформировать отчёт',()=>submit({action:'report',type:cat.value,date:date.value}));}
+if(page==='report'){
+ $('pageInfo').textContent='Выберите вид задач и дату отчёта. Отправка в MAX сохраняется.';
+ let when=field('За какую дату?',optionSelect('when',[['','Выберите вариант'],['today','Сегодня'],['date','Выбрать дату']]));
+ let dates=el('div',{className:'hidden'});box.append(dates);
+ let date=field('Дата задач',el('input',{type:'date',id:'date',value:localDay()}),dates);
+ when.onchange=()=>{dates.classList.toggle('hidden',when.value!=='date')};
+ btn('Сформировать отчёт',()=>{if(!when.value)throw Error('Выберите «Сегодня» или укажите дату.');const day=when.value==='today'?localDay():date.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(day))throw Error('Укажите дату задач.');return submit({action:'report',type:cat.value,date:day})});
+}
 if(page==='remaining'){ $('pageInfo').textContent='Список невыполненных адресов по выбранному участку.';let areas=field('Участок',optionSelect('area',[]));function update(){areas.replaceChildren();for(let a of ['oot','cross'].includes(cat.value)?['odh']:['1','2','3','4',...(['roof','canopy','water'].includes(cat.value)?['chuk']:[]),'unknown'])areas.append(el('option',{value:a},areaName(a)))}cat.onchange=update;update();btn('Показать остаток',()=>submit({action:'remaining',type:cat.value,area:areas.value}));}
 if(page==='binding'){ $('pageInfo').textContent='Изменяется только справочник отчётов. Задачи на сайте не меняются.';let addr=field('Адрес',el('input',{id:'address',placeholder:'Рижский проезд 5'}));btn('Найти адрес',()=>submit({action:'binding_search',type:cat.value,address:addr.value}));}
 if(page==='assignment'){ $('pageInfo').textContent='Сначала робот найдёт задачи. Изменение исполнителя — только после подтверждения списка.';let date=field('Дата',el('input',{type:'date',id:'date',value:localDay()}));let addr=field('Адрес',el('input',{id:'address',placeholder:'Рижский проезд 5'}));let executor=field('Новый исполнитель (как на сайте)',el('input',{id:'executor',placeholder:'Фамилия Имя'}));btn('Найти задачи',()=>submit({action:'assign_preview',type:cat.value,date:date.value,address:addr.value,executor:executor.value}));}
