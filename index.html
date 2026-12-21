@@ -154,6 +154,27 @@ label{display:block;font-weight:650;margin:17px 0 7px;font-size:13px;color:#3543
 .quick-schedule-toggle:disabled{opacity:.55;cursor:default}
 .quick-schedule-feedback{font-size:12px;line-height:1.4;margin:0;color:var(--muted)}
 .quick-schedule-feedback.error{color:#a63c2b}
+
+.calendar-wrap{position:relative;min-width:0}
+.calendar-trigger{width:100%;min-height:51px;padding:12px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;border:1px solid #dfe5ef;border-radius:13px;background:#f8f9fc;color:var(--ink);font-size:16px}
+.calendar-trigger[aria-expanded=true]{border-color:#89a1f3;background:white;box-shadow:0 0 0 3px #345fe812}
+.calendar-trigger.date-placeholder{color:#8995a7}
+.calendar-trigger-icon{color:var(--primary);display:flex;align-items:center}
+.calendar-popover{margin-top:7px;width:100%;max-width:360px;background:#fff;border:1px solid #dfe5ef;border-radius:14px;padding:12px;box-shadow:0 9px 24px #2537591c}
+.calendar-nav{display:grid;grid-template-columns:34px minmax(0,1fr) 75px 34px;align-items:center;gap:5px}
+.calendar-nav select{border:0;border-radius:8px;padding:7px 16px 7px 6px;min-height:40px;font-size:16px;font-weight:650;background-color:#f5f7fc;background-position:right 3px center;background-size:13px}
+.calendar-arrow{width:34px;min-height:40px;border:0;border-radius:9px;background:#f0f3fa;color:var(--primary);font-size:25px;line-height:1}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:10px;text-align:center}
+.calendar-weekday{padding:5px 0;font-size:11px;color:#78859a;font-weight:600}
+.calendar-day{min-width:0;padding:0;min-height:38px;border:1px solid transparent;border-radius:9px;background:white;color:var(--ink);font-size:13px;font-weight:550;line-height:1;font-variant-numeric:tabular-nums}
+.calendar-day.outside{color:#a9b3c2}
+.calendar-day.today{border-color:#9caef3;color:#345fe8;font-weight:750}
+.calendar-day.selected{background:var(--primary);border-color:var(--primary);color:white;font-weight:750;box-shadow:0 3px 7px #345fe826}
+.calendar-day:not(.selected):hover{background:#edf1ff}
+.calendar-footer{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);margin-top:10px;padding-top:6px;gap:8px}
+.calendar-footer button{border:0;background:transparent;border-radius:8px;font-size:13px;font-weight:700;min-height:40px;padding:8px 11px}
+.calendar-clear{color:#b04c50}.calendar-today{color:var(--primary)}
+@media(max-width:355px){.calendar-popover{padding:8px}.calendar-nav{grid-template-columns:28px minmax(0,1fr) 66px 28px;gap:3px}.calendar-arrow{width:28px}.calendar-nav select{font-size:16px;padding-left:3px}.calendar-grid{gap:2px}.calendar-day{min-height:34px}}
 </style></head>
 <body class="login-view"><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="icon-defs" aria-hidden="true"><symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></symbol><symbol id="i-report" viewBox="0 0 24 24"><path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10z"/><path d="M13 3v7h7M8 16v-3m4 5v-6m4 6v-4"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6m-6 4h6m-6 4h4"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M3 8h17m-4-4 4 4-4 4M21 16H4m4-4-4 4 4 4"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2m-8 3h2"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="currentColor" stroke="none"/><circle cx="16" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="10" cy="18" r="2" fill="currentColor" stroke="none"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-7h6v7"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="m14 18-6-6 6-6"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 8a7 7 0 0 1 11.6-2L20 12M4 12l2.9 6A7 7 0 0 0 18.5 16"/></symbol><symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4m-5-10 3 2 3-5 3 3h2"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol></svg>
 <header class="header"><div class="top"><div class="brand"><div class="mark"><svg class="ui-icon " aria-hidden="true"><use href="#i-grid"/></svg></div><div><b>Панель управления ботом</b></div></div><div id="status" class="status"><span class="dot"></span><span id="statusText">Не выполнен вход</span></div></div></header>
@@ -187,7 +208,78 @@ function el(tag,props={},text){let e=document.createElement(tag);for(const [k,v]
 function optionSelect(id,items){let e=el('select',{id});for(const [v,t] of items)e.append(el('option',{value:v},t));return e}
 function recipientSelect(){return field('Куда отправить в MAX',optionSelect('recipient',[['','Выберите чат'],['work','Рабочий чат'],['personal','Личные сообщения']]))}
 function requireRecipient(input){if(!['work','personal'].includes(input.value))throw Error('Выберите рабочий чат или личные сообщения.');return input.value}
-function field(name,input,parent=$('formArea')){const l=el('label',{htmlFor:input.id},name);parent.append(l,input);return input}
+const calendarViews=new WeakMap();
+let activeCalendar=null;
+const calendarMonths=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+function calendarISO(y,m,d){const t=new Date(Date.UTC(y,m,d));return String(t.getUTCFullYear()).padStart(4,'0')+'-'+String(t.getUTCMonth()+1).padStart(2,'0')+'-'+String(t.getUTCDate()).padStart(2,'0')}
+function calendarParts(value){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(value||''))return null;
+ const [y,m,d]=value.split('-').map(Number);
+ return y>=1900&&y<=2100&&calendarISO(y,m-1,d)===value?{y,m:m-1,d}:null;
+}
+function calendarCells(y,m){
+ const offset=(new Date(Date.UTC(y,m,1)).getUTCDay()+6)%7;
+ return Array.from({length:42},(_,i)=>{const iso=calendarISO(y,m,i-offset+1);const p=calendarParts(iso);return {iso,day:Number(iso.slice(-2)),outside:!p||p.m!==m||p.y!==y,valid:!!p}});
+}
+function closeDatePicker(restoreFocus=false){
+ const v=activeCalendar;if(!v)return;activeCalendar=null;
+ v.panel.classList.add('hidden');v.trigger.setAttribute('aria-expanded','false');
+ if(restoreFocus)v.trigger.focus?.();
+}
+function syncDatePicker(input){
+ const v=calendarViews.get(input);if(!v)return;
+ const value=calendarParts(input.value)?input.value:'';
+ v.text.textContent=value?value.split('-').reverse().join('.'):'Выбрать дату';
+ v.trigger.classList.toggle('date-placeholder',!value);
+ if(activeCalendar===v){const p=calendarParts(value||localDay());v.y=p.y;v.m=p.m;renderDatePicker(v)}
+}
+function selectCalendarDate(v,value){
+ if(value&&!calendarParts(value))return;
+ v.input.value=value;closeDatePicker(true);syncDatePicker(v.input);
+ if(typeof Event==='function')v.input.dispatchEvent?.(new Event('change',{bubbles:true}));
+}
+function renderDatePicker(v){
+ const panel=v.panel;panel.replaceChildren();
+ const month=el('select',{className:'calendar-month'});month.setAttribute('aria-label','Месяц');calendarMonths.forEach((label,i)=>month.append(el('option',{value:String(i)},label)));month.value=String(v.m);
+ const year=el('select',{className:'calendar-year'});year.setAttribute('aria-label','Год');for(let y=1900;y<=2100;y++)year.append(el('option',{value:String(y)},String(y)));year.value=String(v.y);
+ const move=delta=>{const next=new Date(Date.UTC(v.y,v.m+delta,1));if(next.getUTCFullYear()<1900||next.getUTCFullYear()>2100)return;v.y=next.getUTCFullYear();v.m=next.getUTCMonth();renderDatePicker(v)};
+ const prev=el('button',{type:'button',className:'calendar-arrow',disabled:v.y===1900&&v.m===0},'‹');prev.setAttribute('aria-label','Предыдущий месяц');prev.onclick=()=>move(-1);
+ const next=el('button',{type:'button',className:'calendar-arrow',disabled:v.y===2100&&v.m===11},'›');next.setAttribute('aria-label','Следующий месяц');next.onclick=()=>move(1);
+ month.onchange=()=>{v.m=Number(month.value);renderDatePicker(v)};year.onchange=()=>{v.y=Number(year.value);renderDatePicker(v)};
+ const nav=el('div',{className:'calendar-nav'});nav.append(prev,month,year,next);panel.append(nav);
+ const grid=el('div',{className:'calendar-grid'});
+ for(const d of ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'])grid.append(el('span',{className:'calendar-weekday'},d));
+ const today=localDay();
+ for(const cell of calendarCells(v.y,v.m)){
+  const selected=cell.iso===v.input.value;
+  const day=el('button',{type:'button',className:'calendar-day'+(cell.outside?' outside':'')+(cell.iso===today?' today':'')+(selected?' selected':''),disabled:!cell.valid},String(cell.day));
+  day.setAttribute('aria-label',cell.iso.split('-').reverse().join('.'));day.setAttribute('aria-pressed',String(selected));if(cell.iso===today)day.setAttribute('aria-current','date');
+  day.onclick=()=>selectCalendarDate(v,cell.iso);grid.append(day);
+ }
+ panel.append(grid);
+ const foot=el('div',{className:'calendar-footer'});
+ const clear=el('button',{type:'button',className:'calendar-clear',disabled:!v.input.value},'Очистить');clear.onclick=()=>selectCalendarDate(v,'');
+ const now=el('button',{type:'button',className:'calendar-today'},'Сегодня');now.onclick=()=>selectCalendarDate(v,localDay());
+ foot.append(clear,now);panel.append(foot);
+}
+function datePickerField(name,input,parent){
+ const wrap=el('div',{className:'calendar-wrap'}),trigger=el('button',{id:input.id+'-picker',type:'button',className:'calendar-trigger'});
+ const label=el('label',{htmlFor:trigger.id},name),display=el('span'),icon=el('span',{className:'calendar-trigger-icon'});
+ icon.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M7.5 3.5v4M16.5 3.5v4M3.5 10h17M7.5 14h2M13.5 14h2M7.5 17h2"/></svg>';
+ trigger.append(display,icon);trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-controls',input.id+'-calendar');
+ input.classList.add('hidden');input.tabIndex=-1;
+ const panel=el('div',{id:input.id+'-calendar',className:'calendar-popover hidden'});panel.setAttribute('role','dialog');panel.setAttribute('aria-label',name);
+ const v={input,wrap,trigger,text:display,panel,y:0,m:0};calendarViews.set(input,v);
+ trigger.onclick=()=>{
+  if(activeCalendar===v){closeDatePicker();return}
+  closeDatePicker();const d=calendarParts(input.value)||calendarParts(localDay());
+  v.y=d.y;v.m=d.m;activeCalendar=v;renderDatePicker(v);panel.classList.remove('hidden');trigger.setAttribute('aria-expanded','true');
+ };
+ wrap.append(input,trigger,panel);parent.append(label,wrap);syncDatePicker(input);return input;
+}
+document.addEventListener?.('click',e=>{if(activeCalendar&&!activeCalendar.wrap.contains(e.target))closeDatePicker()});
+document.addEventListener?.('keydown',e=>{if(e.key==='Escape'&&activeCalendar){e.preventDefault();closeDatePicker(true)}});
+function field(name,input,parent=$('formArea')){if(input.type==='date')return datePickerField(name,input,parent);const l=el('label',{htmlFor:input.id},name);parent.append(l,input);return input}
 function btn(label,fn,cls='primary',parent=$('formArea')){const b=el('button',{className:cls,type:'button'},label);b.onclick=async()=>{b.disabled=true;b.setAttribute('aria-busy','true');try{await fn()}catch(e){note(e.message,true)}finally{b.disabled=false;b.removeAttribute('aria-busy')}};parent.append(b);return b}
 function note(msg,error=false){$('notice').textContent=msg;$('notice').className='notice'+(error?' error':'')}
 function clearNote(){$('notice').className='notice hidden'}
@@ -196,7 +288,7 @@ function localDay(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Mos
 const sessionKey='gkh-control.auth.v1:'+endpoint;
 function loadSession(){try{const s=JSON.parse(sessionStorage.getItem(sessionKey)||'null');if(s&&typeof s.access_token==='string'&&s.access_token&&typeof s.refresh_token==='string'&&s.refresh_token&&typeof s.user?.id==='string'&&Number.isFinite(s.validUntil))return s;sessionStorage.removeItem(sessionKey)}catch{}return null}
 function saveSession(s){try{sessionStorage.setItem(sessionKey,JSON.stringify({access_token:s.access_token,refresh_token:s.refresh_token,user:{id:s.user.id},validUntil:s.validUntil}))}catch{}}
-function clearSession(){session=null;state=null;quickSchedulePending.clear();quickScheduleFeedback.clear();renderCategoryAlert();try{sessionStorage.removeItem(sessionKey)}catch{}}
+function clearSession(){closeDatePicker();session=null;state=null;quickSchedulePending.clear();quickScheduleFeedback.clear();renderCategoryAlert();try{sessionStorage.removeItem(sessionKey)}catch{}}
 function requireConnection(){if(!session)throw Error('Войдите в свою учётную запись в разделе «Связь».')}
 async function auth(path,data){const r=await fetch(endpoint+'/auth/v1/'+path,{method:'POST',headers:{apikey:publicKey,'Content-Type':'application/json'},body:JSON.stringify(data),cache:'no-store',credentials:'omit',redirect:'error'});if(!r.ok){const error=Error(path.includes('refresh_token')?'Не удалось обновить сеанс.':'Не удалось войти. Проверьте email и пароль.');error.status=r.status;throw error}const s=await r.json();if(!s.access_token||!s.refresh_token||!s.user?.id||!Number.isFinite(Number(s.expires_in)))throw Error('Вход не подтверждён.');s.validUntil=Date.now()+Math.max(0,Number(s.expires_in)-90)*1000;return s}
 async function token(){requireConnection();if(Date.now()<session.validUntil)return session.access_token;if(!renewing){const prior=session;renewing=auth('token?grant_type=refresh_token',{refresh_token:prior.refresh_token}).then(s=>{if(session!==prior)throw Error('Сеанс завершён.');session=s;saveSession(s);return s.access_token}).catch(e=>{if(session===prior&&[400,401,403].includes(e.status)){clearSession();navigate('connection');note('Сеанс завершён. Войдите снова.',true)}throw e}).finally(()=>renewing=null)}return renewing}
@@ -428,7 +520,7 @@ function renderState(){syncCategories();renderCategoryAlert();let online=isOnlin
 let refreshInFlight=null;
 async function refresh(){if(!session)return false;const priorId=session.user.id;if(refreshInFlight?.owner===priorId)return refreshInFlight.promise;const task={owner:priorId,promise:null};task.promise=(async()=>{try{const fresh=await api('/api/state');if(session?.user?.id!==priorId)return false;state=fresh;renderState();return true}catch(e){if(session?.user?.id===priorId){state=state?{...state,online:false}:null;renderState();if(current==='connection')note(e.message,true)}return false}finally{if(refreshInFlight===task)refreshInFlight=null}})();refreshInFlight=task;return task.promise}
 async function manualRefresh(){const b=$('refresh'),label=b.querySelector('span'),feedback=$('refreshFeedback');if(b.disabled)return;b.disabled=true;b.setAttribute('aria-busy','true');label.textContent='Обновляем…';feedback.className='refresh-feedback';feedback.textContent='Запрашиваем данные…';try{const ok=await refresh();feedback.className='refresh-feedback'+(ok?'':' error');feedback.textContent=ok?'Проверено в '+moscowClock(new Date())+' МСК'+(staleRobot(state)?' · данные робота устарели':''):'Не удалось обновить. Проверьте соединение.'}finally{label.textContent='Обновить';b.disabled=false;b.removeAttribute('aria-busy')}}
-function navigate(page,scheduleKey=''){renderCategoryAlert();epoch++;clearTimeout(timer);activeId='';current=page;selection=null;syncShell();$('home').classList.toggle('hidden',page!=='home');$('detail').classList.toggle('hidden',page==='home');document.querySelectorAll('.nav button').forEach(b=>{const selected=b.dataset.page===page;b.classList.toggle('active',selected);if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(page==='home'){refresh();window.scrollTo(0,0);return} window.scrollTo(0,0);$('pageTitle').textContent=page==='connection'&&!session?'Вход в панель':titles[page];$('detailIcon').setAttribute('href','#i-'+({report:'report',remaining:'list',binding:'pin',assignment:'swap',schedule:'calendar',connection:'settings'}[page]||'report'));$('pageInfo').textContent='';$('formArea').replaceChildren();$('result').replaceChildren();clearNote();let box=$('formArea');
+function navigate(page,scheduleKey=''){closeDatePicker();renderCategoryAlert();epoch++;clearTimeout(timer);activeId='';current=page;selection=null;syncShell();$('home').classList.toggle('hidden',page!=='home');$('detail').classList.toggle('hidden',page==='home');document.querySelectorAll('.nav button').forEach(b=>{const selected=b.dataset.page===page;b.classList.toggle('active',selected);if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(page==='home'){refresh();window.scrollTo(0,0);return} window.scrollTo(0,0);$('pageTitle').textContent=page==='connection'&&!session?'Вход в панель':titles[page];$('detailIcon').setAttribute('href','#i-'+({report:'report',remaining:'list',binding:'pin',assignment:'swap',schedule:'calendar',connection:'settings'}[page]||'report'));$('pageInfo').textContent='';$('formArea').replaceChildren();$('result').replaceChildren();clearNote();let box=$('formArea');
 if(page==='connection'){
  $('pageInfo').textContent=session?'Вы вошли в панель. Рабочий ПК должен быть включён.':'Введите email и пароль своей учётной записи.';
  if(session){if(passkeySupported()){btn('Подключить Face ID',()=>runPasskey(true),'secondary');box.append(el('p',{className:'muted'},'Ключ доступа сохраняется на устройстве. На iPhone подтверждение выполняется через Face ID или код-пароль.'))}btn('Обновить статус',async()=>{await refresh();note(isOnline()?'Компьютер на связи.':'Компьютер не отвечает. Проверьте скрипт.')});btn('Выйти',async()=>{if(authActionPending)throw Error('Дождитесь завершения авторизации.');const old=session;clearSession();renderState();try{await fetch(endpoint+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:publicKey,Authorization:'Bearer '+old.access_token},cache:'no-store',credentials:'omit'})}catch{}navigate('connection')},'secondary');return}
@@ -457,7 +549,7 @@ if(page==='report'){
    choices.append(b);
  }
  const recipient=recipientSelect();if(customTypes[cat.value]&&!customTypes[cat.value].verified)recipient.value='personal';
- btn('Сформировать отчёт',()=>{if(!when.value)throw Error('Выберите «Сегодня» или укажите дату.');const day=when.value==='today'?localDay():date.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(day))throw Error('Укажите дату задач.');return submit({action:'report',type:cat.value,date:day,recipient:requireRecipient(recipient)})});
+ btn('Сформировать отчёт',()=>{if(!when.value)throw Error('Выберите «Сегодня» или укажите дату.');const day=when.value==='today'?localDay():date.value;if(!calendarParts(day))throw Error('Укажите дату задач.');return submit({action:'report',type:cat.value,date:day,recipient:requireRecipient(recipient)})});
 }
 if(page==='remaining'){ $('pageInfo').textContent='Список невыполненных адресов по выбранному участку.';let areas=field('Участок',optionSelect('area',[]));function update(){areas.replaceChildren();for(let a of customTypes[cat.value]?.breakdown==='total'?['total']:['oot','cross'].includes(cat.value)||customTypes[cat.value]?.breakdown==='odh'?['odh']:['1','2','3','4',...(['roof','canopy','water'].includes(cat.value)?['chuk']:[]),'unknown'])areas.append(el('option',{value:a},areaName(a)))}cat.onchange=update;update();const recipient=recipientSelect();btn('Показать остаток',()=>submit({action:'remaining',type:cat.value,area:areas.value,recipient:requireRecipient(recipient)}));}
 if(page==='binding'){
@@ -469,7 +561,7 @@ if(page==='binding'){
  btn('Добавить новый адрес',()=>{if(!addr.value.trim())throw Error('Введите точный адрес из задачи.');return submit({action:'binding_search',type:cat.value,address:'новый: '+addr.value.trim()})},'secondary');
  cat.onchange=()=>{epoch++;clearTimeout(timer);$('result').replaceChildren();clearNote()};
 }
-if(page==='assignment'){ $('pageInfo').textContent='Сначала робот найдёт задачи. Изменение исполнителя — только после подтверждения списка.';let date=field('Дата',el('input',{type:'date',id:'date',value:localDay()}));let addr=field('Адрес',el('input',{id:'address',placeholder:'Рижский проезд 5'}));let executor=field('Новый исполнитель (как на сайте)',el('input',{id:'executor',placeholder:'Фамилия Имя'}));btn('Найти задачи',()=>submit({action:'assign_preview',type:cat.value,date:date.value,address:addr.value,executor:executor.value}));}
+if(page==='assignment'){ $('pageInfo').textContent='Сначала робот найдёт задачи. Изменение исполнителя — только после подтверждения списка.';let date=field('Дата',el('input',{type:'date',id:'date',value:localDay()}));let addr=field('Адрес',el('input',{id:'address',placeholder:'Рижский проезд 5'}));let executor=field('Новый исполнитель (как на сайте)',el('input',{id:'executor',placeholder:'Фамилия Имя'}));btn('Найти задачи',()=>{if(!calendarParts(date.value))throw Error('Выберите дату задач.');return submit({action:'assign_preview',type:cat.value,date:date.value,address:addr.value,executor:executor.value})});}
 if(page==='schedule'){
  cat.value=scheduleKey;
  $('pageInfo').textContent='Настройки общие с MAX. Время московское.';
@@ -492,7 +584,7 @@ if(page==='schedule'){
   const selectedDays=[...days.querySelectorAll('input:checked')].map(i=>+i.value);
   if(!selectedDays.length||!start.value||!end.value||start.value>end.value||!Number.isInteger(+interval.value)||+interval.value<5||+interval.value>1440)throw Error('Проверьте время, интервал и дни недели.');
   const body={action:'schedule',type:cat.value,enabled:enabled.value==='yes',start:start.value,end:end.value,interval:+interval.value,days:selectedDays,recipient:requireRecipient(recipient)};
-  if(supportsDate){body.dateMode=dateMode.value;body.date=dateMode.value==='fixed'?assignmentDate.value:'';if(body.dateMode==='fixed'&&!/^\d{4}-\d{2}-\d{2}$/.test(body.date))throw Error('Выберите дату назначения.')}
+  if(supportsDate){body.dateMode=dateMode.value;body.date=dateMode.value==='fixed'?assignmentDate.value:'';if(body.dateMode==='fixed'&&!calendarParts(body.date))throw Error('Выберите дату назначения.')}
   return submit(body);
  });
  async function loadRule(){
@@ -502,7 +594,7 @@ if(page==='schedule'){
   const fmt=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
   enabled.value=r.enabled?'yes':'no';start.value=fmt(r.start);end.value=fmt(r.end);interval.value=r.interval;days.querySelectorAll('input').forEach(i=>i.checked=r.days.includes(+i.value));
   supportsDate=state.scheduleDateVersion===30;datePanel.classList.toggle('hidden',!supportsDate);upgrade.classList.toggle('hidden',state.recipientVersion===31);recipient.value=r.recipient==='personal'?'personal':'work';
-  dateMode.value=r.dateMode==='fixed'?'fixed':'today';assignmentDate.value=r.date||localDay();showDate();loaded=true;save.disabled=state.recipientVersion!==31;clearNote();
+  dateMode.value=r.dateMode==='fixed'?'fixed':'today';assignmentDate.value=r.date||localDay();syncDatePicker(assignmentDate);showDate();loaded=true;save.disabled=state.recipientVersion!==31;clearNote();
  }
  cat.onchange=loadRule;loadRule();
 }
