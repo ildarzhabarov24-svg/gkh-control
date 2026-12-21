@@ -115,6 +115,30 @@ label{display:block;font-weight:650;margin:17px 0 7px;font-size:13px;color:#3543
   .login-view .art-title{overflow-wrap:anywhere}
   .login-view .detail-sheet{padding-top:19px;padding-bottom:19px}
 }
+/* Schedule overview — read-only snapshot of the robot's saved rules. */
+.schedule-summary{display:flex;flex-direction:column;gap:6px;padding:17px 16px;border-radius:17px;background:linear-gradient(125deg,#172748,#243e79);color:#fff;margin-bottom:17px}
+.schedule-summary-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.schedule-summary h3{margin:0;font-size:20px;letter-spacing:-.55px;text-transform:capitalize}
+.schedule-summary p{margin:0;color:#d0dcf3;font-size:12px}
+.schedule-refresh{border:1px solid #ffffff38;background:#ffffff15;color:#fff;border-radius:10px;padding:9px 12px;min-height:40px;font-weight:650;font-size:12px}
+.schedule-list{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.schedule-card{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:16px;background:#fff;padding:15px;color:var(--ink);box-shadow:0 3px 14px #25375908;min-width:0}
+.schedule-card:hover{border-color:#b3c5fc;background:#fdfdff}
+.schedule-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px}
+.schedule-card-top b{font-size:16px;line-height:1.3;overflow-wrap:anywhere;min-width:0}
+.schedule-card .pill.off{color:#64748b;background:#edf0f5}
+.schedule-card .pill{flex:none;font-size:11px;padding:5px 7px}
+.schedule-timing{font-weight:700;font-size:15px;line-height:1.4;margin:0 0 3px}
+.schedule-days{font-size:12px;color:var(--muted);margin:0 0 11px}
+.schedule-meta{display:grid;gap:7px;border-top:1px solid var(--line);padding-top:10px}
+.schedule-meta-line{display:flex;justify-content:space-between;gap:9px;font-size:12px;align-items:baseline}
+.schedule-meta-line span:first-child{color:var(--muted);flex:1}
+.schedule-meta-line span:last-child{font-weight:650;text-align:right;overflow-wrap:anywhere}
+.schedule-edit{margin-top:11px;color:#345fe8;font-size:12px;font-weight:650;display:block}
+.schedule-status.stale{color:#ffe1a8}
+.schedule-editor-back{margin:0 0 13px;min-height:42px}
+@media(min-width:740px){.schedule-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:355px){.schedule-card{padding:12px}.schedule-card-top b{font-size:14px}.schedule-meta-line{gap:5px}}
 </style></head>
 <body class="login-view"><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="icon-defs" aria-hidden="true"><symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></symbol><symbol id="i-report" viewBox="0 0 24 24"><path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10z"/><path d="M13 3v7h7M8 16v-3m4 5v-6m4 6v-4"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6m-6 4h6m-6 4h4"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M3 8h17m-4-4 4 4-4 4M21 16H4m4-4-4 4 4 4"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2m-8 3h2"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="currentColor" stroke="none"/><circle cx="16" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="10" cy="18" r="2" fill="currentColor" stroke="none"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-7h6v7"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="m14 18-6-6 6-6"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 8a7 7 0 0 1 11.6-2L20 12M4 12l2.9 6A7 7 0 0 0 18.5 16"/></symbol><symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4m-5-10 3 2 3-5 3 3h2"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol></svg>
 <header class="header"><div class="top"><div class="brand"><div class="mark"><svg class="ui-icon " aria-hidden="true"><use href="#i-grid"/></svg></div><div><b>Панель управления ботом</b></div></div><div id="status" class="status"><span class="dot"></span><span id="statusText">Не выполнен вход</span></div></div></header>
@@ -225,11 +249,84 @@ function nextRunLabel(s,now=Date.now()){if(!s?.online)return '—';if(staleRobot
 function syncShell(){document.body.classList.toggle('signed-in',Boolean(session));document.body.classList.toggle('login-view',!session&&current==='connection');$('statusText').textContent=!session?'Не выполнен вход':isOnline()?'На связи':'Нет связи';$('status').classList.toggle('on',isOnline());}
 const reportNames={mkd:'Отчёт МКД',oot:'Отчёт по остановкам (ООТ)',entry:'Отчёт по уборке подъездов',garbage:'Отчёт по мусорокамерам',canopy:'Отчёт по козырькам',roof:'Отчёт по кровле',kp:'Отчёт КП',cross:'Отчёт по пешеходным переходам',fence:'Отчёт по выгородкам',water:'Отчёт по водостоку'};
 function historyTitle(j){const names={report:'Отчёт',remaining:'Остаток',binding_search:'Поиск адреса',binding_save:'Изменение привязки',schedule:'Расписание',assign_preview:'Поиск задач',assign_confirm:'Переназначение'};return j.action==='report'?(reportNames[j.type]||names.report):((names[j.action]||j.action)+(types[j.type]?' · '+types[j.type]:''))}
-function renderState(){let online=isOnline(),stale=staleRobot(state);syncShell();$('heroTitle').textContent=stale?'Робот не обновляет данные':online?(state.busy?'Робот выполняет задачу':'Робот на связи'):'Робот не на связи';$('heroText').textContent=stale?(Number.isFinite(Date.parse(state.time))?'Последние данные в '+moscowClock(new Date(state.time))+' МСК. Проверьте скрипт.':'Нет актуального состояния. Проверьте скрипт.'):online?(state.message||'Ожидает команду'):'Проверьте, включён ли компьютер и запущен ли скрипт.';$('nextRun').textContent=nextRunLabel(state);$('heroStatus').textContent=stale?'Данные устарели':online?(state.busy?'Выполняется':'Готов к работе'):'Ожидание подключения';$('heroDot').classList.toggle('live',online&&!stale);let box=$('history');box.replaceChildren();let jobs=state?.jobs||[];if(!jobs.length){box.append(el('p',{className:'muted'},'Пока нет веб-команд.'));return}for(let j of jobs){let b=el('div',{className:'job',tabIndex:0});b.setAttribute('role','button');let r=el('div',{className:'row'});r.append(el('b',{},historyTitle(j)),el('span',{className:'pill '+(j.status==='error'?'error':j.status==='queued'||j.status==='running'?'pending':'')},({queued:'В очереди',running:'В работе',done:'Готово',error:'Ошибка',review:'Подтверждение'})[j.status]||j.status));b.append(r,el('time',{},j.created||''));b.onclick=()=>openJob(j.id);b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openJob(j.id)}};box.append(b)}}
+function scheduleMinutes(value){
+ if(!Number.isInteger(value)||value<0||value>1439)return '—';
+ return String(Math.floor(value/60)).padStart(2,'0')+':'+String(value%60).padStart(2,'0');
+}
+function scheduleInterval(value){
+ if(!Number.isInteger(value)||value<5||value>1440)return 'Интервал неизвестен';
+ if(value===1440)return 'Раз в сутки';
+ if(value%60===0)return 'Каждые '+(value/60)+' ч';
+ return 'Каждые '+value+' мин';
+}
+function scheduleDays(value){
+ if(!Array.isArray(value))return 'Дни не указаны';
+ const days=[1,2,3,4,5,6,7].filter(i=>value.includes(i));
+ if(days.length===7)return 'Ежедневно';
+ if(!days.length)return 'Дни не указаны';
+ return days.map(i=>['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i-1]).join(', ');
+}
+function scheduleAssignment(r){
+ if(r.dateMode==='fixed'&&typeof r.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.date))return r.date.split('-').reverse().join('.');
+ if(r.dateMode==='fixed')return 'Дата не указана';
+ if(!r.dateMode||r.dateMode==='today')return 'Сегодня · '+localDay().split('-').reverse().join('.');
+ return 'Неизвестно';
+}
+function scheduleRecipient(r){
+ if(r.recipient==='personal')return 'Личные сообщения';
+ if(r.recipient==='work')return 'Рабочий чат';
+ if(!r.recipient&&state?.recipientVersion!==31)return 'Рабочий чат (старая версия)';
+ return 'Неизвестно';
+}
+function renderScheduleOverview(){
+ const list=$('scheduleOverviewList');if(current!=='schedule'||!list)return;
+ const rules=state?.schedule||{},items=Object.entries(types);
+ const enabled=items.filter(([k])=>rules[k]?.enabled===true).length;
+ const count=items.filter(([k])=>typeof rules[k]?.enabled==='boolean').length;
+ const fresh=state?.online===true&&!staleRobot(state);
+ const stamp=Date.parse(state?.time||'');
+ const status=$('scheduleOverviewStatus');
+ $('scheduleOverviewMonth').textContent=new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',month:'long',year:'numeric'}).format(new Date());
+ $('scheduleOverviewCount').textContent=count?('Автоматически: '+enabled+' из '+items.length+(count<items.length?' · нет данных: '+(items.length-count):'')):'Расписание ещё не получено';
+ status.classList.toggle('stale',!fresh);
+ status.textContent=(fresh?'Робот на связи':'Нет свежей связи с роботом')+(Number.isFinite(stamp)?' · данные от '+new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(stamp))+' МСК':'');
+ const key=JSON.stringify([rules,state?.recipientVersion,localDay()]);
+ if(list.dataset.snapshot===key)return;list.dataset.snapshot=key;list.replaceChildren();
+ if(!count){list.append(el('p',{className:'muted'},'Запустите скрипт на компьютере и дождитесь синхронизации.'));return}
+ for(const [k,name] of items.sort((a,b)=>Number(rules[b[0]]?.enabled===true)-Number(rules[a[0]]?.enabled===true))){
+  const r=rules[k],known=typeof r?.enabled==='boolean';
+  const card=el('button',{type:'button',className:'schedule-card'});
+  const head=el('div',{className:'schedule-card-top'});
+  head.append(el('b',{},name),el('span',{className:'pill'+(known&&r.enabled?'':' off')},known?(r.enabled?'Включено':'Вручную'):'Нет данных'));
+  card.append(head);
+  if(known){
+   card.append(el('p',{className:'schedule-timing'},scheduleMinutes(r.start)+'–'+scheduleMinutes(r.end)+' МСК · '+scheduleInterval(r.interval)),el('p',{className:'schedule-days'},scheduleDays(r.days)));
+   const meta=el('div',{className:'schedule-meta'});
+   for(const [label,value] of [['Дата назначения',scheduleAssignment(r)],[r.enabled?'Куда отправляется':'Получатель автоотчёта',scheduleRecipient(r)]]){
+    const row=el('div',{className:'schedule-meta-line'});row.append(el('span',{},label),el('span',{},value));meta.append(row);
+   }
+   card.append(meta);
+  }else{card.append(el('p',{className:'muted'},'Робот не передал настройки категории.'))}
+  card.append(el('span',{className:'schedule-edit'},'Изменить расписание ›'));
+  card.onclick=()=>navigate('schedule',k);list.append(card);
+ }
+}
+function showScheduleOverview(box){
+ $('pageInfo').textContent='Текущие настройки робота · время по Москве.';
+ const summary=el('div',{className:'schedule-summary'});
+ const header=el('div',{className:'schedule-summary-head'});
+ const month=el('h3',{id:'scheduleOverviewMonth'});
+ header.append(month);
+ const refreshButton=btn('Обновить',async()=>{await refresh();renderScheduleOverview()},'schedule-refresh',header);
+ summary.append(header,el('p',{id:'scheduleOverviewCount'}),el('p',{id:'scheduleOverviewStatus',className:'schedule-status',role:'status'}));
+ box.append(summary,el('div',{id:'scheduleOverviewList',className:'schedule-list'}));
+ renderScheduleOverview();refresh();
+}
+function renderState(){let online=isOnline(),stale=staleRobot(state);syncShell();renderScheduleOverview();$('heroTitle').textContent=stale?'Робот не обновляет данные':online?(state.busy?'Робот выполняет задачу':'Робот на связи'):'Робот не на связи';$('heroText').textContent=stale?(Number.isFinite(Date.parse(state.time))?'Последние данные в '+moscowClock(new Date(state.time))+' МСК. Проверьте скрипт.':'Нет актуального состояния. Проверьте скрипт.'):online?(state.message||'Ожидает команду'):'Проверьте, включён ли компьютер и запущен ли скрипт.';$('nextRun').textContent=nextRunLabel(state);$('heroStatus').textContent=stale?'Данные устарели':online?(state.busy?'Выполняется':'Готов к работе'):'Ожидание подключения';$('heroDot').classList.toggle('live',online&&!stale);let box=$('history');box.replaceChildren();let jobs=state?.jobs||[];if(!jobs.length){box.append(el('p',{className:'muted'},'Пока нет веб-команд.'));return}for(let j of jobs){let b=el('div',{className:'job',tabIndex:0});b.setAttribute('role','button');let r=el('div',{className:'row'});r.append(el('b',{},historyTitle(j)),el('span',{className:'pill '+(j.status==='error'?'error':j.status==='queued'||j.status==='running'?'pending':'')},({queued:'В очереди',running:'В работе',done:'Готово',error:'Ошибка',review:'Подтверждение'})[j.status]||j.status));b.append(r,el('time',{},j.created||''));b.onclick=()=>openJob(j.id);b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openJob(j.id)}};box.append(b)}}
 let refreshInFlight=null;
 async function refresh(){if(!session)return false;const priorId=session.user.id;if(refreshInFlight?.owner===priorId)return refreshInFlight.promise;const task={owner:priorId,promise:null};task.promise=(async()=>{try{const fresh=await api('/api/state');if(session?.user?.id!==priorId)return false;state=fresh;renderState();return true}catch(e){if(session?.user?.id===priorId){state=state?{...state,online:false}:null;renderState();if(current==='connection')note(e.message,true)}return false}finally{if(refreshInFlight===task)refreshInFlight=null}})();refreshInFlight=task;return task.promise}
 async function manualRefresh(){const b=$('refresh'),label=b.querySelector('span'),feedback=$('refreshFeedback');if(b.disabled)return;b.disabled=true;b.setAttribute('aria-busy','true');label.textContent='Обновляем…';feedback.className='refresh-feedback';feedback.textContent='Запрашиваем данные…';try{const ok=await refresh();feedback.className='refresh-feedback'+(ok?'':' error');feedback.textContent=ok?'Проверено в '+moscowClock(new Date())+' МСК'+(staleRobot(state)?' · данные робота устарели':''):'Не удалось обновить. Проверьте соединение.'}finally{label.textContent='Обновить';b.disabled=false;b.removeAttribute('aria-busy')}}
-function navigate(page){epoch++;clearTimeout(timer);activeId='';current=page;selection=null;syncShell();$('home').classList.toggle('hidden',page!=='home');$('detail').classList.toggle('hidden',page==='home');document.querySelectorAll('.nav button').forEach(b=>{const selected=b.dataset.page===page;b.classList.toggle('active',selected);if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(page==='home'){refresh();window.scrollTo(0,0);return} window.scrollTo(0,0);$('pageTitle').textContent=page==='connection'&&!session?'Вход в панель':titles[page];$('detailIcon').setAttribute('href','#i-'+({report:'report',remaining:'list',binding:'pin',assignment:'swap',schedule:'calendar',connection:'settings'}[page]||'report'));$('pageInfo').textContent='';$('formArea').replaceChildren();$('result').replaceChildren();clearNote();let box=$('formArea');
+function navigate(page,scheduleKey=''){epoch++;clearTimeout(timer);activeId='';current=page;selection=null;syncShell();$('home').classList.toggle('hidden',page!=='home');$('detail').classList.toggle('hidden',page==='home');document.querySelectorAll('.nav button').forEach(b=>{const selected=b.dataset.page===page;b.classList.toggle('active',selected);if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(page==='home'){refresh();window.scrollTo(0,0);return} window.scrollTo(0,0);$('pageTitle').textContent=page==='connection'&&!session?'Вход в панель':titles[page];$('detailIcon').setAttribute('href','#i-'+({report:'report',remaining:'list',binding:'pin',assignment:'swap',schedule:'calendar',connection:'settings'}[page]||'report'));$('pageInfo').textContent='';$('formArea').replaceChildren();$('result').replaceChildren();clearNote();let box=$('formArea');
 if(page==='connection'){
  $('pageInfo').textContent=session?'Вы вошли в панель. Рабочий ПК должен быть включён.':'Введите email и пароль своей учётной записи.';
  if(session){if(passkeySupported()){btn('Подключить Face ID',()=>runPasskey(true),'secondary');box.append(el('p',{className:'muted'},'Ключ доступа сохраняется на устройстве. На iPhone подтверждение выполняется через Face ID или код-пароль.'))}btn('Обновить статус',async()=>{await refresh();note(isOnline()?'Компьютер на связи.':'Компьютер не отвечает. Проверьте скрипт.')});btn('Выйти',async()=>{if(authActionPending)throw Error('Дождитесь завершения авторизации.');const old=session;clearSession();renderState();try{await fetch(endpoint+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:publicKey,Authorization:'Bearer '+old.access_token},cache:'no-store',credentials:'omit'})}catch{}navigate('connection')},'secondary');return}
@@ -238,6 +335,8 @@ if(page==='connection'){
  let password=field('Пароль',el('input',{id:'password',name:'password',type:'password',autocomplete:'current-password',placeholder:'Пароль панели'}),loginForm);
  const loginButton=btn('Войти',async()=>{if(authActionPending)throw Error('Дождитесь завершения текущей авторизации.');authActionPending=true;try{session=await auth('token?grant_type=password',{email:email.value.trim(),password:password.value});password.value='';const allowed=await rest('gkh_owner?select=user_id');if(!allowed.some(a=>a.user_id===session.user.id))throw Error('Доступ к этой панели не разрешён.');saveSession(session);await refresh();navigate(session?'home':'connection')}catch(e){clearSession();renderState();throw e}finally{authActionPending=false}},'primary',loginForm);loginButton.type='submit';if(passkeySupported()){btn('Войти через Face ID',()=>runPasskey(false),'secondary',loginForm);loginForm.append(el('p',{className:'muted'},'Первый раз войдите с паролем и подключите ключ доступа в разделе «Связь».'))}return
 }
+if(page==='schedule'&&!Object.hasOwn(types,scheduleKey)){showScheduleOverview(box);return}
+if(page==='schedule'){const back=btn('‹ Все расписания',()=>navigate('schedule'),'secondary schedule-editor-back',box);$('pageTitle').textContent='Изменить расписание'}
 let cat=field('Вид задач',optionSelect('category',Object.entries(types).filter(([k])=>page!=='binding'||!['oot','cross'].includes(k))));
 if(page==='report'){
  $('pageInfo').textContent='Выберите вид задач, дату отчёта и получателя в MAX.';
@@ -260,6 +359,7 @@ if(page==='remaining'){ $('pageInfo').textContent='Список невыполн
 if(page==='binding'){ $('pageInfo').textContent='Введите адрес. Здесь появятся совпадения и текущий участок. Изменяется только справочник отчётов, не задачи в РегионСити.';let addr=field('Адрес',el('input',{id:'address',placeholder:'Рижский проезд 5'}));btn('Найти адрес',()=>submit({action:'binding_search',type:cat.value,address:addr.value}));}
 if(page==='assignment'){ $('pageInfo').textContent='Сначала робот найдёт задачи. Изменение исполнителя — только после подтверждения списка.';let date=field('Дата',el('input',{type:'date',id:'date',value:localDay()}));let addr=field('Адрес',el('input',{id:'address',placeholder:'Рижский проезд 5'}));let executor=field('Новый исполнитель (как на сайте)',el('input',{id:'executor',placeholder:'Фамилия Имя'}));btn('Найти задачи',()=>submit({action:'assign_preview',type:cat.value,date:date.value,address:addr.value,executor:executor.value}));}
 if(page==='schedule'){
+ cat.value=scheduleKey;
  $('pageInfo').textContent='Настройки общие с MAX. Время московское.';
  let enabled=field('Режим',optionSelect('enabled',[['yes','Автоматически'],['no','Только вручную']]));
  const recipient=recipientSelect();
