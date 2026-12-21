@@ -139,6 +139,8 @@ const endpoint='https://nqotwidjfunwlkcnduek.supabase.co', publicKey='sb_publish
 const areaName=a=>a==='odh'?'ОДХ':a==='chuk'||a==='ЧУК'?'ЧУК':a==='unknown'?'Без участка':'Участок '+a;
 function el(tag,props={},text){let e=document.createElement(tag);for(const [k,v] of Object.entries(props))e[k]=v;if(text!==undefined)e.textContent=text;return e}
 function optionSelect(id,items){let e=el('select',{id});for(const [v,t] of items)e.append(el('option',{value:v},t));return e}
+function recipientSelect(){return field('Куда отправить в MAX',optionSelect('recipient',[['','Выберите чат'],['work','Рабочий чат'],['personal','Личные сообщения']]))}
+function requireRecipient(input){if(!['work','personal'].includes(input.value))throw Error('Выберите рабочий чат или личные сообщения.');return input.value}
 function field(name,input,parent=$('formArea')){const l=el('label',{htmlFor:input.id},name);parent.append(l,input);return input}
 function btn(label,fn,cls='primary',parent=$('formArea')){const b=el('button',{className:cls,type:'button'},label);b.onclick=async()=>{b.disabled=true;b.setAttribute('aria-busy','true');try{await fn()}catch(e){note(e.message,true)}finally{b.disabled=false;b.removeAttribute('aria-busy')}};parent.append(b);return b}
 function note(msg,error=false){$('notice').textContent=msg;$('notice').className='notice'+(error?' error':'')}
@@ -205,7 +207,7 @@ async function api(path,body){
    const row=rows[0];return {...(row?.document||{}),online:Boolean(row?.document?.online&&Date.now()-Date.parse(row.heartbeat)<60000),jobs:jobs.map(summary)};
  }
  if(path==='/api/jobs'&&body){
-   const latest=await api('/api/state');if(!latest.online)throw Error('Компьютер не на связи. Команда не отправлена.'); if(body.action==='report'&&latest.reportDateVersion!==29)throw Error('Для выбора даты обновите скрипт на компьютере до v29. Отчёт не запущен.'); if(body.action==='schedule'&&Object.hasOwn(body,'dateMode')&&latest.scheduleDateVersion!==30)throw Error('Для сохранения даты назначения запустите новый скрипт v30 на компьютере.');
+   const latest=await api('/api/state');if(!latest.online)throw Error('Компьютер не на связи. Команда не отправлена.'); if(Object.hasOwn(body,'recipient')&&latest.recipientVersion!==31)throw Error('Для выбора получателя запустите скрипт v31 на компьютере. Команда не отправлена.'); if(body.action==='report'&&latest.reportDateVersion!==29)throw Error('Для выбора даты обновите скрипт на компьютере до v29. Отчёт не запущен.'); if(body.action==='schedule'&&Object.hasOwn(body,'dateMode')&&latest.scheduleDateVersion!==30)throw Error('Для сохранения даты назначения запустите новый скрипт v30 на компьютере.');
    if(latest.jobs.filter(j=>['queued','running'].includes(j.status)).length>=10)throw Error('Очередь занята. Дождитесь выполнения.');
    const bytes=crypto.getRandomValues(new Uint8Array(16));const id=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
    const rows=await rest('gkh_jobs','POST',{id,body});if(rows[0]?.id!==id)throw Error('Команда не подтверждена сервером.');return {id};
@@ -238,7 +240,7 @@ if(page==='connection'){
 }
 let cat=field('Вид задач',optionSelect('category',Object.entries(types).filter(([k])=>page!=='binding'||!['oot','cross'].includes(k))));
 if(page==='report'){
- $('pageInfo').textContent='Выберите вид задач и дату отчёта. Отправка в MAX сохраняется.';
+ $('pageInfo').textContent='Выберите вид задач, дату отчёта и получателя в MAX.';
  const when={value:''};
  let legend=el('label',{},'За какую дату?');box.append(legend);
  let choices=el('div',{className:'date-choices'});box.append(choices);
@@ -251,14 +253,16 @@ if(page==='report'){
    b.onclick=()=>{when.value=v;for(const item of choices.children){item.classList.toggle('selected',item===b);item.setAttribute('aria-pressed',String(item===b))}dates.classList.toggle('hidden',v!=='date')};
    choices.append(b);
  }
- btn('Сформировать отчёт',()=>{if(!when.value)throw Error('Выберите «Сегодня» или укажите дату.');const day=when.value==='today'?localDay():date.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(day))throw Error('Укажите дату задач.');return submit({action:'report',type:cat.value,date:day})});
+ const recipient=recipientSelect();
+ btn('Сформировать отчёт',()=>{if(!when.value)throw Error('Выберите «Сегодня» или укажите дату.');const day=when.value==='today'?localDay():date.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(day))throw Error('Укажите дату задач.');return submit({action:'report',type:cat.value,date:day,recipient:requireRecipient(recipient)})});
 }
-if(page==='remaining'){ $('pageInfo').textContent='Список невыполненных адресов по выбранному участку.';let areas=field('Участок',optionSelect('area',[]));function update(){areas.replaceChildren();for(let a of ['oot','cross'].includes(cat.value)?['odh']:['1','2','3','4',...(['roof','canopy','water'].includes(cat.value)?['chuk']:[]),'unknown'])areas.append(el('option',{value:a},areaName(a)))}cat.onchange=update;update();btn('Показать остаток',()=>submit({action:'remaining',type:cat.value,area:areas.value}));}
+if(page==='remaining'){ $('pageInfo').textContent='Список невыполненных адресов по выбранному участку.';let areas=field('Участок',optionSelect('area',[]));function update(){areas.replaceChildren();for(let a of ['oot','cross'].includes(cat.value)?['odh']:['1','2','3','4',...(['roof','canopy','water'].includes(cat.value)?['chuk']:[]),'unknown'])areas.append(el('option',{value:a},areaName(a)))}cat.onchange=update;update();const recipient=recipientSelect();btn('Показать остаток',()=>submit({action:'remaining',type:cat.value,area:areas.value,recipient:requireRecipient(recipient)}));}
 if(page==='binding'){ $('pageInfo').textContent='Введите адрес. Здесь появятся совпадения и текущий участок. Изменяется только справочник отчётов, не задачи в РегионСити.';let addr=field('Адрес',el('input',{id:'address',placeholder:'Рижский проезд 5'}));btn('Найти адрес',()=>submit({action:'binding_search',type:cat.value,address:addr.value}));}
 if(page==='assignment'){ $('pageInfo').textContent='Сначала робот найдёт задачи. Изменение исполнителя — только после подтверждения списка.';let date=field('Дата',el('input',{type:'date',id:'date',value:localDay()}));let addr=field('Адрес',el('input',{id:'address',placeholder:'Рижский проезд 5'}));let executor=field('Новый исполнитель (как на сайте)',el('input',{id:'executor',placeholder:'Фамилия Имя'}));btn('Найти задачи',()=>submit({action:'assign_preview',type:cat.value,date:date.value,address:addr.value,executor:executor.value}));}
 if(page==='schedule'){
  $('pageInfo').textContent='Настройки общие с MAX. Время московское.';
  let enabled=field('Режим',optionSelect('enabled',[['yes','Автоматически'],['no','Только вручную']]));
+ const recipient=recipientSelect();
  const datePanel=el('div',{className:'hidden'});box.append(datePanel);
  const dateMode=field('Дата назначения задач',optionSelect('dateMode',[['today','Сегодня (автоматически)'],['fixed','Фиксированная дата']]),datePanel);
  const dateBox=el('div',{className:'hidden'});datePanel.append(dateBox);
@@ -267,7 +271,7 @@ if(page==='schedule'){
  function showDate(){dateBox.classList.toggle('hidden',dateMode.value!=='fixed');dateHelp.textContent=dateMode.value==='fixed'?'Каждая автоматическая выгрузка использует выбранную дату до её изменения.':'Дата меняется автоматически каждый день по Москве.'}
  dateMode.onchange=showDate;
  btn('Сбросить на сегодня',async()=>{dateMode.value='today';showDate();note('Выбрано «Сегодня». Нажмите «Сохранить расписание».')},'secondary',dateBox);
- const upgrade=el('p',{className:'muted hidden'},'Для изменения даты назначения запустите скрипт v30 на рабочем ПК.');box.append(upgrade);
+ const upgrade=el('p',{className:'muted hidden'},'Для выбора получателя запустите скрипт v31 на рабочем ПК.');box.append(upgrade);
  let start=field('Начало',el('input',{id:'start',type:'time',value:'05:00'})),end=field('Окончание',el('input',{id:'end',type:'time',value:'19:00'})),interval=field('Интервал, минут',el('input',{id:'interval',type:'number',min:5,max:1440,value:30}));
  box.append(el('label',{},'Дни недели'));let days=el('div',{className:'days'});['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].forEach((t,i)=>{let l=el('label'),b=el('input',{type:'checkbox',value:i+1,checked:true});l.append(b,document.createTextNode(t));days.append(l)});box.append(days);
  let supportsDate=false,loaded=false,loadSequence=0;
@@ -275,7 +279,7 @@ if(page==='schedule'){
   if(!loaded)throw Error('Сначала загрузите настройки робота.');
   const selectedDays=[...days.querySelectorAll('input:checked')].map(i=>+i.value);
   if(!selectedDays.length||!start.value||!end.value||start.value>end.value||!Number.isInteger(+interval.value)||+interval.value<5||+interval.value>1440)throw Error('Проверьте время, интервал и дни недели.');
-  const body={action:'schedule',type:cat.value,enabled:enabled.value==='yes',start:start.value,end:end.value,interval:+interval.value,days:selectedDays};
+  const body={action:'schedule',type:cat.value,enabled:enabled.value==='yes',start:start.value,end:end.value,interval:+interval.value,days:selectedDays,recipient:requireRecipient(recipient)};
   if(supportsDate){body.dateMode=dateMode.value;body.date=dateMode.value==='fixed'?assignmentDate.value:'';if(body.dateMode==='fixed'&&!/^\d{4}-\d{2}-\d{2}$/.test(body.date))throw Error('Выберите дату назначения.')}
   return submit(body);
  });
@@ -285,8 +289,8 @@ if(page==='schedule'){
   const r=state?.schedule?.[key];if(!state?.online||!r){note('Робот не передал расписание. Проверьте связь.',true);return}
   const fmt=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
   enabled.value=r.enabled?'yes':'no';start.value=fmt(r.start);end.value=fmt(r.end);interval.value=r.interval;days.querySelectorAll('input').forEach(i=>i.checked=r.days.includes(+i.value));
-  supportsDate=state.scheduleDateVersion===30;datePanel.classList.toggle('hidden',!supportsDate);upgrade.classList.toggle('hidden',supportsDate);
-  dateMode.value=r.dateMode==='fixed'?'fixed':'today';assignmentDate.value=r.date||localDay();showDate();loaded=true;save.disabled=false;clearNote();
+  supportsDate=state.scheduleDateVersion===30;datePanel.classList.toggle('hidden',!supportsDate);upgrade.classList.toggle('hidden',state.recipientVersion===31);recipient.value=r.recipient==='personal'?'personal':'work';
+  dateMode.value=r.dateMode==='fixed'?'fixed':'today';assignmentDate.value=r.date||localDay();showDate();loaded=true;save.disabled=state.recipientVersion!==31;clearNote();
  }
  cat.onchange=loadRule;loadRule();
 }
@@ -302,3 +306,4 @@ $('todayLabel').textContent=new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Mo
 session=loadSession();
 navigate(session?'home':'connection');
 </script></body></html>
+
