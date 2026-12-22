@@ -305,7 +305,7 @@ function clearSession(){closeDatePicker();session=null;state=null;quickScheduleP
 function requireConnection(){if(!session)throw Error('Войдите в свою учётную запись в разделе «Связь».')}
 async function auth(path,data){const r=await fetch(endpoint+'/auth/v1/'+path,{method:'POST',headers:{apikey:publicKey,'Content-Type':'application/json'},body:JSON.stringify(data),cache:'no-store',credentials:'omit',redirect:'error'});if(!r.ok){const error=Error(path.includes('refresh_token')?'Не удалось обновить сеанс.':'Не удалось войти. Проверьте email и пароль.');error.status=r.status;throw error}const s=await r.json();if(!s.access_token||!s.refresh_token||!s.user?.id||!Number.isFinite(Number(s.expires_in)))throw Error('Вход не подтверждён.');s.validUntil=Date.now()+Math.max(0,Number(s.expires_in)-90)*1000;return s}
 async function token(){requireConnection();if(Date.now()<session.validUntil)return session.access_token;if(!renewing){const prior=session;renewing=auth('token?grant_type=refresh_token',{refresh_token:prior.refresh_token}).then(s=>{if(session!==prior)throw Error('Сеанс завершён.');session=s;saveSession(s);return s.access_token}).catch(e=>{if(session===prior&&[400,401,403].includes(e.status)){clearSession();navigate('connection');note('Сеанс завершён. Войдите снова.',true)}throw e}).finally(()=>renewing=null)}return renewing}
-async function rest(path,method='GET',body){let jwt=await token();const r=await fetch(endpoint+'/rest/v1/'+path,{method,headers:{apikey:publicKey,Authorization:'Bearer '+jwt,...(body?{'Content-Type':'application/json',Prefer:'return=representation'}:{})},body:body?JSON.stringify(body):undefined,cache:'no-store',credentials:'omit',redirect:'error'});if(!r.ok)throw Error(r.status===401?'Сеанс истёк. Войдите снова.':r.status===403?'Нет доступа к панели.':'Ошибка облака: HTTP '+r.status);return r.status===204?[]:r.json()}
+async function rest(path,method='GET',body){let jwt=await token();const r=await fetch(endpoint+'/rest/v1/'+path,{method,headers:{apikey:publicKey,Authorization:'Bearer '+jwt,...(body?{'Content-Type':'application/json',Prefer:'return=representation'}:{})},body:body?JSON.stringify(body):undefined,cache:'no-store',credentials:'omit',redirect:'error'});if(!r.ok)throw Object.assign(Error(r.status===401?'Сеанс истёк. Войдите снова.':r.status===403?'Нет доступа к панели.':'Ошибка облака: HTTP '+r.status),{httpStatus:r.status});return r.status===204?[]:r.json()}
 // Passkeys: use the browser's native WebAuthn JSON API and Supabase Auth.
 // No passwords, biometric data or private keys are stored by this integration.
 let authActionPending=false;
@@ -351,6 +351,10 @@ async function runPasskey(registration){
  }finally{authActionPending=false}
 }
 function summary(j){return {id:j.id,action:j.body?.action==='binding_save'&&j.body?.bulk===true?'binding_bulk_save':j.body?.action||j.document?.action,type:j.body?.type||j.document?.type||'',status:j.status,created:new Date(j.created).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})}}
+function sameJobBody(a,b){
+ const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
+ return JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
+}
 async function api(path,body){
  requireConnection();
  if(path==='/api/state'){
@@ -359,10 +363,21 @@ async function api(path,body){
  }
  if(path==='/api/jobs'&&body){
    const latest=await api('/api/state');if(!latest.online)throw Error('Компьютер не на связи. Команда не отправлена.');if((['category_create','category_skip','binding_catalog','binding_restore'].includes(body.action)||String(body.type||'').startsWith('custom'))&&latest.catalogVersion!==32)throw Error('Запустите v32 на рабочем ПК.'); if(Object.hasOwn(body,'recipient')&&latest.recipientVersion!==31)throw Error('Для выбора получателя запустите скрипт v31 на компьютере. Команда не отправлена.'); if(body.action==='report'&&latest.reportDateVersion!==29)throw Error('Для выбора даты обновите скрипт на компьютере до v29. Отчёт не запущен.'); if(body.action==='schedule'&&Object.hasOwn(body,'dateMode')&&latest.scheduleDateVersion!==30)throw Error('Для сохранения даты назначения запустите новый скрипт v30 на компьютере.');
+   if(body.action==='remaining'&&latest.remainingDateVersion!==1)throw Error('Обновите скрипт на рабочем ПК для выбора даты остатка. Команда не отправлена.');
    if(body.action==='binding_save'&&body.bulk===true&&latest.bulkBindingVersion!==1)throw Error('Для массового редактирования обновите скрипт на ПК.');
    if(latest.jobs.filter(j=>['queued','running'].includes(j.status)).length>=10)throw Error('Очередь занята. Дождитесь выполнения.');
    const bytes=crypto.getRandomValues(new Uint8Array(16));const id=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
-   const rows=await rest('gkh_jobs','POST',{id,body});if(rows[0]?.id!==id)throw Error('Команда не подтверждена сервером.');return {id};
+   let rows;
+   try{rows=await rest('gkh_jobs','POST',{id,body})}
+   catch(e){
+     if(e.httpStatus!==409)throw e;
+     // A retransmitted POST can conflict with the already accepted command.
+     // Reconcile that exact ID and payload; never enqueue another command.
+     const existing=await rest('gkh_jobs?id=eq.'+id+'&select=id,body');
+     if(existing[0]?.id!==id||!sameJobBody(existing[0].body,body))throw e;
+     return {id};
+   }
+   if(rows[0]?.id!==id)throw Error('Команда не подтверждена сервером.');return {id};
  }
  if(/^\/api\/jobs\/[a-f0-9]{32}$/.test(path)){
    const id=path.split('/').pop();const rows=await rest('gkh_jobs?id=eq.'+id+'&select=id,body,status,created,document');const j=rows[0];if(!j)throw Error('Запрос не найден.');
@@ -566,7 +581,24 @@ if(page==='report'){
  const recipient=recipientSelect();if(customTypes[cat.value]&&!customTypes[cat.value].verified)recipient.value='personal';
  btn('Сформировать отчёт',()=>{if(!when.value)throw Error('Выберите «Сегодня» или укажите дату.');const day=when.value==='today'?localDay():date.value;if(!calendarParts(day))throw Error('Укажите дату задач.');return submit({action:'report',type:cat.value,date:day,recipient:requireRecipient(recipient)})});
 }
-if(page==='remaining'){ $('pageInfo').textContent='Список невыполненных адресов по выбранному участку.';let areas=field('Участок',optionSelect('area',[]));function update(){areas.replaceChildren();for(let a of customTypes[cat.value]?.breakdown==='total'?['total']:['oot','cross'].includes(cat.value)||customTypes[cat.value]?.breakdown==='odh'?['odh']:[...bindingAreasFor(cat.value).map(a=>a==='ЧУК'?'chuk':a),'unknown'])areas.append(el('option',{value:a},areaName(a)))}cat.onchange=update;update();const recipient=recipientSelect();btn('Показать остаток',()=>submit({action:'remaining',type:cat.value,area:areas.value,recipient:requireRecipient(recipient)}));}
+if(page==='remaining'){
+ $('pageInfo').textContent='Список невыполненных адресов по выбранному участку и дате назначения.';
+ let areas=field('Участок',optionSelect('area',[]));
+ function update(){areas.replaceChildren();for(let a of customTypes[cat.value]?.breakdown==='total'?['total']:['oot','cross'].includes(cat.value)||customTypes[cat.value]?.breakdown==='odh'?['odh']:[...bindingAreasFor(cat.value).map(a=>a==='ЧУК'?'chuk':a),'unknown'])areas.append(el('option',{value:a},areaName(a)))}
+ cat.onchange=update;update();
+ const when={value:''};
+ box.append(el('label',{},'Дата назначения задач'));
+ const choices=el('div',{className:'date-choices'}),dates=el('div',{className:'hidden'});box.append(choices,dates);
+ const date=field('Дата задач',el('input',{type:'date',id:'date',value:localDay()}),dates);
+ for(const [v,label,description] of [['today','Сегодня','Текущий день'],['date','Выбрать дату','Любой день']]){
+  const b=el('button',{className:'date-option',type:'button'});b.setAttribute('aria-pressed','false');
+  b.append(el('span',{className:'radio-dot'}),el('b',{},label),el('small',{},description));
+  b.onclick=()=>{when.value=v;for(const item of choices.children){item.classList.toggle('selected',item===b);item.setAttribute('aria-pressed',String(item===b))}dates.classList.toggle('hidden',v!=='date');if(v!=='date')closeDatePicker()};
+  choices.append(b);
+ }
+ const recipient=recipientSelect();if(customTypes[cat.value]&&!customTypes[cat.value].verified)recipient.value='personal';
+ btn('Показать остаток',()=>{if(!when.value)throw Error('Выберите «Сегодня» или укажите дату назначения.');const day=when.value==='today'?localDay():date.value;if(!calendarParts(day))throw Error('Укажите дату назначения задач.');return submit({action:'remaining',type:cat.value,area:areas.value,date:day,recipient:requireRecipient(recipient)})});
+}
 if(page==='binding'){
  $('pageInfo').textContent='Выберите категорию и редактируйте участки прямо в таблице. Изменения действуют только в отчётах.';
  if(Object.hasOwn(types,scheduleKey))cat.value=scheduleKey;
