@@ -175,6 +175,18 @@ label{display:block;font-weight:650;margin:17px 0 7px;font-size:13px;color:#3543
 .calendar-footer button{border:0;background:transparent;border-radius:8px;font-size:13px;font-weight:700;min-height:40px;padding:8px 11px}
 .calendar-clear{color:#b04c50}.calendar-today{color:var(--primary)}
 @media(max-width:355px){.calendar-popover{padding:8px}.calendar-nav{grid-template-columns:28px minmax(0,1fr) 66px 28px;gap:3px}.calendar-arrow{width:28px}.calendar-nav select{font-size:16px;padding-left:3px}.calendar-grid{gap:2px}.calendar-day{min-height:34px}}
+/* Editable directory: same spacing, palette and native controls as the panel. */
+.binding-table{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:12px}
+.binding-row{display:grid;grid-template-columns:24px minmax(0,1fr) 110px;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line)}
+.binding-row:first-child{border-top:0}.binding-head{background:#f4f6fa;font-size:12px;font-weight:700;color:var(--muted)}
+.binding-row.is-changed{background:#edf3ff}.binding-row input[type=checkbox]{width:20px;height:20px;min-height:20px;padding:0;margin:0;accent-color:var(--primary)}
+.binding-row select{min-width:0;width:100%;min-height:44px;margin:0;padding:8px 25px 8px 8px;font-size:14px;background-position:right 7px center;background-size:12px}
+.binding-address{font-size:14px;line-height:1.35;overflow-wrap:anywhere}.binding-address small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.binding-tools{padding:12px;background:#f6f8fc;border:1px solid var(--line);border-radius:14px;margin-top:12px}.binding-tools label{margin:0 0 8px}
+.binding-tools .secondary,.binding-footer button{margin-top:10px}.binding-footer{display:grid;grid-template-columns:1fr 1fr;gap:8px}.binding-footer p{grid-column:1/-1;margin:8px 0 0}
+.binding-draft{color:#345fe8;font-weight:700;margin:12px 0 0}.binding-check{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-weight:600}
+.binding-check input{width:20px;height:20px;min-height:20px;padding:0;accent-color:var(--primary)}
+@media(max-width:355px){.binding-row{grid-template-columns:20px minmax(0,1fr) 94px;gap:6px;padding:9px 7px}.binding-row select{font-size:13px}.binding-address{font-size:13px}}
 </style></head>
 <body class="login-view"><svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="icon-defs" aria-hidden="true"><symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></symbol><symbol id="i-report" viewBox="0 0 24 24"><path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10z"/><path d="M13 3v7h7M8 16v-3m4 5v-6m4 6v-4"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6m-6 4h6m-6 4h4"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0z"/><circle cx="12" cy="10" r="2.5"/></symbol><symbol id="i-swap" viewBox="0 0 24 24"><path d="M3 8h17m-4-4 4 4-4 4M21 16H4m4-4-4 4 4 4"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h2m4 0h2m-8 3h2"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="currentColor" stroke="none"/><circle cx="16" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="10" cy="18" r="2" fill="currentColor" stroke="none"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-7h6v7"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="m14 18-6-6 6-6"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 8a7 7 0 0 1 11.6-2L20 12M4 12l2.9 6A7 7 0 0 0 18.5 16"/></symbol><symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4m-5-10 3 2 3-5 3 3h2"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol></svg>
 <header class="header"><div class="top"><div class="brand"><div class="mark"><svg class="ui-icon " aria-hidden="true"><use href="#i-grid"/></svg></div><div><b>Панель управления ботом</b></div></div><div id="status" class="status"><span class="dot"></span><span id="statusText">Не выполнен вход</span></div></div></header>
@@ -197,12 +209,13 @@ label{display:block;font-weight:650;margin:17px 0 7px;font-size:13px;color:#3543
 'use strict';
 const types={mkd:'МКД',oot:'ООТ / остановки',entry:'Уборка подъездов',garbage:'Мусорокамеры',canopy:'Козырьки',roof:'Кровля',kp:'КП',cross:'Пешеходные переходы',fence:'Выгородки',water:'Водосток'},titles={report:'Отчёты',remaining:'Остаток задач',binding:'Адресная привязка',assignment:'Переназначение задач',schedule:'Расписание',connection:'Подключение',categories:'Категории отчётов'},$=id=>document.getElementById(id);
 const endpoint='https://nqotwidjfunwlkcnduek.supabase.co', publicKey='sb_publishable_qeItUk084Sgyf6gB92YKBw_0YDdRZ0p';let session=null,renewing=null,state=null,current='home',activeId='',timer=null,selection=null,epoch=0;
-const builtins={...types};let customTypes={};
+const builtins={...types};let customTypes={};let bindingDraftCount=0,bindingSaving=false;
 function syncCategories(){
  const list=state?.categories;if(!Array.isArray(list))return;
  for(const k of Object.keys(customTypes))delete types[k];customTypes={};
  for(const c of list){if(!/^custom[a-p]{16}$/.test(c.id)||typeof c.name!=='string')continue;customTypes[c.id]=c;types[c.id]=c.name}
 }
+const bindingAreasFor=k=>Array.isArray(customTypes[k]?.areas)&&customTypes[k].areas.length?customTypes[k].areas:['1','2','3','4',...(['roof','canopy','water'].includes(k)?['ЧУК']:[])];
 const areaName=a=>a==='total'?'Всего':a==='odh'?'ОДХ':a==='chuk'||a==='ЧУК'?'ЧУК':(a==='unknown'||a==='')?'Без участка':'Участок '+a;
 function el(tag,props={},text){let e=document.createElement(tag);for(const [k,v] of Object.entries(props))e[k]=v;if(text!==undefined)e.textContent=text;return e}
 function optionSelect(id,items){let e=el('select',{id});for(const [v,t] of items)e.append(el('option',{value:v},t));return e}
@@ -337,7 +350,7 @@ async function runPasskey(registration){
   session=result;saveSession(session);await refresh();navigate(session?'home':'connection');
  }finally{authActionPending=false}
 }
-function summary(j){return {id:j.id,action:j.body?.action||j.document?.action,type:j.body?.type||j.document?.type||'',status:j.status,created:new Date(j.created).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})}}
+function summary(j){return {id:j.id,action:j.body?.action==='binding_save'&&j.body?.bulk===true?'binding_bulk_save':j.body?.action||j.document?.action,type:j.body?.type||j.document?.type||'',status:j.status,created:new Date(j.created).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})}}
 async function api(path,body){
  requireConnection();
  if(path==='/api/state'){
@@ -346,13 +359,14 @@ async function api(path,body){
  }
  if(path==='/api/jobs'&&body){
    const latest=await api('/api/state');if(!latest.online)throw Error('Компьютер не на связи. Команда не отправлена.');if((['category_create','category_skip','binding_catalog','binding_restore'].includes(body.action)||String(body.type||'').startsWith('custom'))&&latest.catalogVersion!==32)throw Error('Запустите v32 на рабочем ПК.'); if(Object.hasOwn(body,'recipient')&&latest.recipientVersion!==31)throw Error('Для выбора получателя запустите скрипт v31 на компьютере. Команда не отправлена.'); if(body.action==='report'&&latest.reportDateVersion!==29)throw Error('Для выбора даты обновите скрипт на компьютере до v29. Отчёт не запущен.'); if(body.action==='schedule'&&Object.hasOwn(body,'dateMode')&&latest.scheduleDateVersion!==30)throw Error('Для сохранения даты назначения запустите новый скрипт v30 на компьютере.');
+   if(body.action==='binding_save'&&body.bulk===true&&latest.bulkBindingVersion!==1)throw Error('Для массового редактирования обновите скрипт на ПК.');
    if(latest.jobs.filter(j=>['queued','running'].includes(j.status)).length>=10)throw Error('Очередь занята. Дождитесь выполнения.');
    const bytes=crypto.getRandomValues(new Uint8Array(16));const id=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
    const rows=await rest('gkh_jobs','POST',{id,body});if(rows[0]?.id!==id)throw Error('Команда не подтверждена сервером.');return {id};
  }
  if(/^\/api\/jobs\/[a-f0-9]{32}$/.test(path)){
    const id=path.split('/').pop();const rows=await rest('gkh_jobs?id=eq.'+id+'&select=id,body,status,created,document');const j=rows[0];if(!j)throw Error('Запрос не найден.');
-   return {...(j.document||{}),id:j.id,action:j.body.action,status:j.status,created:j.created,message:j.document?.message||({queued:'Ожидает робота',running:'Выполняется'})[j.status]||''};
+   return {...(j.document||{}),id:j.id,action:j.body.action==='binding_save'&&j.body.bulk===true?'binding_bulk_save':j.body.action,status:j.status,created:j.created,message:j.document?.message||({queued:'Ожидает робота',running:'Выполняется'})[j.status]||''};
  }
  throw Error('Неизвестный запрос');
 }
@@ -362,7 +376,7 @@ function moscowClock(t){return new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe
 function nextRunLabel(s,now=Date.now()){if(!s?.online)return '—';if(staleRobot(s,now))return 'Нет свежих данных';if(!s.next)return '—';const m=String(s.next).match(/^(\d{2})\.(\d{2}) (\d{2}):(\d{2}) МСК$/);if(!m)return s.next;const year=new Date(now+3*3600000).getUTCFullYear();const dates=[year-1,year,year+1].map(y=>Date.UTC(y,+m[2]-1,+m[1],+m[3]-3,+m[4]));const when=dates.sort((a,b)=>Math.abs(a-now)-Math.abs(b-now))[0];return when<now?'Уточняется':s.next}
 function syncShell(){document.body.classList.toggle('signed-in',Boolean(session));document.body.classList.toggle('login-view',!session&&current==='connection');$('statusText').textContent=!session?'Не выполнен вход':isOnline()?'На связи':'Нет связи';$('status').classList.toggle('on',isOnline());}
 const reportNames={mkd:'Отчёт МКД',oot:'Отчёт по остановкам (ООТ)',entry:'Отчёт по уборке подъездов',garbage:'Отчёт по мусорокамерам',canopy:'Отчёт по козырькам',roof:'Отчёт по кровле',kp:'Отчёт КП',cross:'Отчёт по пешеходным переходам',fence:'Отчёт по выгородкам',water:'Отчёт по водостоку'};
-function historyTitle(j){const names={report:'Отчёт',remaining:'Остаток',binding_search:'Поиск адреса',binding_catalog:'Справочник адресов',binding_restore:'Откат привязки',category_create:'Добавление категории',category_skip:'Пропуск категории',binding_save:'Изменение привязки',schedule:'Расписание',assign_preview:'Поиск задач',assign_confirm:'Переназначение'};return j.action==='report'?(reportNames[j.type]||(types[j.type]?'Отчёт · '+types[j.type]:names.report)):((names[j.action]||j.action)+(types[j.type]?' · '+types[j.type]:''))}
+function historyTitle(j){const names={report:'Отчёт',remaining:'Остаток',binding_search:'Поиск адреса',binding_catalog:'Справочник адресов',binding_restore:'Откат привязки',category_create:'Добавление категории',category_skip:'Пропуск категории',binding_save:'Изменение привязки',binding_bulk_save:'Массовая привязка',schedule:'Расписание',assign_preview:'Поиск задач',assign_confirm:'Переназначение'};return j.action==='report'?(reportNames[j.type]||(types[j.type]?'Отчёт · '+types[j.type]:names.report)):((names[j.action]||j.action)+(types[j.type]?' · '+types[j.type]:''))}
 function scheduleMinutes(value){
  if(!Number.isInteger(value)||value<0||value>1439)return '—';
  return String(Math.floor(value/60)).padStart(2,'0')+':'+String(value%60).padStart(2,'0');
@@ -520,7 +534,8 @@ function renderState(){syncCategories();renderCategoryAlert();let online=isOnlin
 let refreshInFlight=null;
 async function refresh(){if(!session)return false;const priorId=session.user.id;if(refreshInFlight?.owner===priorId)return refreshInFlight.promise;const task={owner:priorId,promise:null};task.promise=(async()=>{try{const fresh=await api('/api/state');if(session?.user?.id!==priorId)return false;state=fresh;renderState();return true}catch(e){if(session?.user?.id===priorId){state=state?{...state,online:false}:null;renderState();if(current==='connection')note(e.message,true)}return false}finally{if(refreshInFlight===task)refreshInFlight=null}})();refreshInFlight=task;return task.promise}
 async function manualRefresh(){const b=$('refresh'),label=b.querySelector('span'),feedback=$('refreshFeedback');if(b.disabled)return;b.disabled=true;b.setAttribute('aria-busy','true');label.textContent='Обновляем…';feedback.className='refresh-feedback';feedback.textContent='Запрашиваем данные…';try{const ok=await refresh();feedback.className='refresh-feedback'+(ok?'':' error');feedback.textContent=ok?'Проверено в '+moscowClock(new Date())+' МСК'+(staleRobot(state)?' · данные робота устарели':''):'Не удалось обновить. Проверьте соединение.'}finally{label.textContent='Обновить';b.disabled=false;b.removeAttribute('aria-busy')}}
-function navigate(page,scheduleKey=''){closeDatePicker();renderCategoryAlert();epoch++;clearTimeout(timer);activeId='';current=page;selection=null;syncShell();$('home').classList.toggle('hidden',page!=='home');$('detail').classList.toggle('hidden',page==='home');document.querySelectorAll('.nav button').forEach(b=>{const selected=b.dataset.page===page;b.classList.toggle('active',selected);if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(page==='home'){refresh();window.scrollTo(0,0);return} window.scrollTo(0,0);$('pageTitle').textContent=page==='connection'&&!session?'Вход в панель':titles[page];$('detailIcon').setAttribute('href','#i-'+({report:'report',remaining:'list',binding:'pin',assignment:'swap',schedule:'calendar',connection:'settings'}[page]||'report'));$('pageInfo').textContent='';$('formArea').replaceChildren();$('result').replaceChildren();clearNote();let box=$('formArea');
+function leaveBindingDraft(){if(bindingSaving){note('Дождитесь отправки изменений.');return false}if(bindingDraftCount&&!confirm('Несохранённые привязки будут потеряны. Продолжить?'))return false;bindingDraftCount=0;return true}
+function navigate(page,scheduleKey=''){if(!leaveBindingDraft())return;closeDatePicker();renderCategoryAlert();epoch++;clearTimeout(timer);activeId='';current=page;selection=null;syncShell();$('home').classList.toggle('hidden',page!=='home');$('detail').classList.toggle('hidden',page==='home');document.querySelectorAll('.nav button').forEach(b=>{const selected=b.dataset.page===page;b.classList.toggle('active',selected);if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(page==='home'){refresh();window.scrollTo(0,0);return} window.scrollTo(0,0);$('pageTitle').textContent=page==='connection'&&!session?'Вход в панель':titles[page];$('detailIcon').setAttribute('href','#i-'+({report:'report',remaining:'list',binding:'pin',assignment:'swap',schedule:'calendar',connection:'settings'}[page]||'report'));$('pageInfo').textContent='';$('formArea').replaceChildren();$('result').replaceChildren();clearNote();let box=$('formArea');
 if(page==='connection'){
  $('pageInfo').textContent=session?'Вы вошли в панель. Рабочий ПК должен быть включён.':'Введите email и пароль своей учётной записи.';
  if(session){if(passkeySupported()){btn('Подключить Face ID',()=>runPasskey(true),'secondary');box.append(el('p',{className:'muted'},'Ключ доступа сохраняется на устройстве. На iPhone подтверждение выполняется через Face ID или код-пароль.'))}btn('Обновить статус',async()=>{await refresh();note(isOnline()?'Компьютер на связи.':'Компьютер не отвечает. Проверьте скрипт.')});btn('Выйти',async()=>{if(authActionPending)throw Error('Дождитесь завершения авторизации.');const old=session;clearSession();renderState();try{await fetch(endpoint+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:publicKey,Authorization:'Bearer '+old.access_token},cache:'no-store',credentials:'omit'})}catch{}navigate('connection')},'secondary');return}
@@ -551,15 +566,18 @@ if(page==='report'){
  const recipient=recipientSelect();if(customTypes[cat.value]&&!customTypes[cat.value].verified)recipient.value='personal';
  btn('Сформировать отчёт',()=>{if(!when.value)throw Error('Выберите «Сегодня» или укажите дату.');const day=when.value==='today'?localDay():date.value;if(!calendarParts(day))throw Error('Укажите дату задач.');return submit({action:'report',type:cat.value,date:day,recipient:requireRecipient(recipient)})});
 }
-if(page==='remaining'){ $('pageInfo').textContent='Список невыполненных адресов по выбранному участку.';let areas=field('Участок',optionSelect('area',[]));function update(){areas.replaceChildren();for(let a of customTypes[cat.value]?.breakdown==='total'?['total']:['oot','cross'].includes(cat.value)||customTypes[cat.value]?.breakdown==='odh'?['odh']:['1','2','3','4',...(['roof','canopy','water'].includes(cat.value)?['chuk']:[]),'unknown'])areas.append(el('option',{value:a},areaName(a)))}cat.onchange=update;update();const recipient=recipientSelect();btn('Показать остаток',()=>submit({action:'remaining',type:cat.value,area:areas.value,recipient:requireRecipient(recipient)}));}
+if(page==='remaining'){ $('pageInfo').textContent='Список невыполненных адресов по выбранному участку.';let areas=field('Участок',optionSelect('area',[]));function update(){areas.replaceChildren();for(let a of customTypes[cat.value]?.breakdown==='total'?['total']:['oot','cross'].includes(cat.value)||customTypes[cat.value]?.breakdown==='odh'?['odh']:[...bindingAreasFor(cat.value).map(a=>a==='ЧУК'?'chuk':a),'unknown'])areas.append(el('option',{value:a},areaName(a)))}cat.onchange=update;update();const recipient=recipientSelect();btn('Показать остаток',()=>submit({action:'remaining',type:cat.value,area:areas.value,recipient:requireRecipient(recipient)}));}
 if(page==='binding'){
- $('pageInfo').textContent='Справочник адресов и участков. Изменения действуют только в отчётах.';
+ $('pageInfo').textContent='Выберите категорию и редактируйте участки прямо в таблице. Изменения действуют только в отчётах.';
  if(Object.hasOwn(types,scheduleKey))cat.value=scheduleKey;
  let addr=field('Адрес',el('input',{id:'address',placeholder:'Рижский проезд 5'}));
  btn('Найти адрес',()=>submit({action:'binding_search',type:cat.value,address:addr.value}));
  btn('Показать весь справочник',()=>submit({action:'binding_catalog',type:cat.value}),'secondary');
  btn('Добавить новый адрес',()=>{if(!addr.value.trim())throw Error('Введите точный адрес из задачи.');return submit({action:'binding_search',type:cat.value,address:'новый: '+addr.value.trim()})},'secondary');
- cat.onchange=()=>{epoch++;clearTimeout(timer);$('result').replaceChildren();clearNote()};
+ let previousCategory=cat.value;
+ const autoCatalog=()=>{if(state?.bulkBindingVersion===1&&isOnline()&&cat.value)submit({action:'binding_catalog',type:cat.value}).catch(e=>note(e.message,true))};
+ cat.onchange=()=>{if(!leaveBindingDraft()){cat.value=previousCategory;return}previousCategory=cat.value;epoch++;clearTimeout(timer);$('result').replaceChildren();clearNote();autoCatalog()};
+ autoCatalog();
 }
 if(page==='assignment'){ $('pageInfo').textContent='Сначала робот найдёт задачи. Изменение исполнителя — только после подтверждения списка.';let date=field('Дата',el('input',{type:'date',id:'date',value:localDay()}));let addr=field('Адрес',el('input',{id:'address',placeholder:'Рижский проезд 5'}));let executor=field('Новый исполнитель (как на сайте)',el('input',{id:'executor',placeholder:'Фамилия Имя'}));btn('Найти задачи',()=>{if(!calendarParts(date.value))throw Error('Выберите дату задач.');return submit({action:'assign_preview',type:cat.value,date:date.value,address:addr.value,executor:executor.value})});}
 if(page==='schedule'){
@@ -632,7 +650,7 @@ function showCategories(box,prefix=''){
  btn('Сохранить категорию',()=>{if(name.value.trim().length<3||exact.value.trim().length<3)throw Error('Укажите название и точное начало задачи.');return submit({action:'category_create',name:name.value.trim(),prefix:exact.value.trim(),object:object.value,breakdown:breakdown.value,base:breakdown.value==='areas'?base.value:'none'})},'primary',box);
  const skipped=state.skippedCategories||[];if(skipped.length){box.append(el('h3',{},'Пропущенные типы'));for(const p of skipped){const b=el('button',{className:'choice'},p+' · Добавить вручную');b.onclick=()=>navigate('categories',p);box.append(b)}}
 }
-function renderCatalog(j,parent){
+function renderLegacyCatalog(j,parent){
  const r=j.result||{},rows=r.rows||[];
  parent.append(el('h3',{},'Адресная привязка · '+(types[r.type]||r.type)));
  parent.append(el('p',{className:'muted'},'Всего адресов: '+rows.length+' · без участка: '+rows.filter(x=>!x.area).length));
@@ -662,14 +680,67 @@ function renderCatalog(j,parent){
  if(r.history?.length){parent.append(el('h3',{},'История изменений'));for(const h of r.history){const item=el('div',{className:'listitem'},h.address+' · '+(h.time||''));item.append(el('p',{className:'muted'},(h.before?areaName(h.before.area):'Исходная привязка')+' → '+(h.after?areaName(h.after.area):'Исходная привязка')));btn('Вернуть прежнюю привязку',()=>{if(confirm('Восстановить прежнюю привязку?'))return submit({action:'binding_restore',type:r.type,historyId:h.id})},'secondary',item);parent.append(item)}}
 }
 
-async function submit(data){epoch++;clearTimeout(timer);clearNote();$('result').replaceChildren();let e=epoch;let j=await api('/api/jobs',data);if(e!==epoch)return;activeId=j.id;note('Команда принята в очередь.');pollJob(j.id,e)}
+function renderCatalog(j,parent){
+ const r=j.result||{};
+ if(r.bulkVersion!==1){renderLegacyCatalog(j,parent);return}
+ const rows=r.rows||[],valid=(r.areas||[]).map(String),draft=new Map(),selected=new Set();
+ const type=r.type;let page=0,filtered=[];
+ bindingDraftCount=0;
+ parent.append(el('h3',{},'Адресная привязка · '+(types[type]||type)));
+ parent.append(el('p',{className:'muted'},'Всего адресов: '+rows.length+' · без участка: '+rows.filter(x=>!x.area).length));
+ const query=field('Поиск по адресу',el('input',{id:'catalogQuery',placeholder:'Улица, дом, корпус'}),parent);
+ const filter=field('Текущий участок',optionSelect('catalogFilter',[['all','Все участки'],['unknown','Без участка'],...valid.map(a=>[a,areaName(a)])]),parent);
+ const tools=el('div',{className:'binding-tools'});parent.append(tools);
+ const all=el('input',{type:'checkbox',id:'catalogSelectAll'}),check=el('label',{className:'binding-check',htmlFor:all.id});check.append(all,el('span',{},'Выбрать все по фильтру'));tools.append(check);
+ const target=field('Назначить выбранным',optionSelect('catalogBulkArea',[['','Выберите участок'],...valid.map(a=>[a,areaName(a)])]),tools);
+ const apply=btn('Применить к выбранным',()=>{if(!selected.size||!target.value)throw Error('Выберите адреса и участок.');for(const x of rows)if(selected.has(x.address))setDraft(x,target.value);selected.clear();redraw()},'secondary',tools);
+ const counter=el('p',{className:'binding-draft',id:'bindingDraftCount'});parent.append(counter);
+ const table=el('div',{className:'binding-table',id:'catalogTable'});parent.append(table);
+ const footer=el('div',{className:'binding-footer'});parent.append(footer);
+ const save=btn('Сохранить изменения',async()=>{if(!draft.size)throw Error('Нет изменений.');const changes=[...draft].map(([address,area])=>({address,area}));if(!confirm('Сохранить '+changes.length+' привязок для «'+(types[type]||type)+'»?'))return;const codes=rows.map(x=>draft.has(x.address)?(draft.get(x.address)==='ЧУК'?'C':draft.get(x.address)):'.').join('');await submitBindingBatch({action:'binding_save',bulk:true,type,preview:j.id,changes:codes})},'primary',parent);
+ const reset=btn('Отменить изменения',()=>{if(draft.size&&!confirm('Отменить все несохранённые изменения?'))return;draft.clear();selected.clear();redraw()},'secondary',parent);
+ function setDraft(x,area){if(area===String(x.area||''))draft.delete(x.address);else draft.set(x.address,area)}
+ function updateSummary(){bindingDraftCount=draft.size;counter.textContent='Изменено: '+draft.size+' · Выбрано: '+selected.size;save.disabled=!draft.size;reset.disabled=!draft.size&&!selected.size;apply.disabled=!selected.size;all.checked=!!filtered.length&&filtered.every(x=>selected.has(x.address));all.indeterminate=filtered.some(x=>selected.has(x.address))&&!all.checked}
+ const norm=x=>String(x).toLowerCase().replace(/ё/g,'е');
+ function redraw(){
+   const words=norm(query.value).trim().split(/\s+/).filter(Boolean);
+   filtered=rows.filter(x=>(filter.value==='all'||(filter.value==='unknown'?!x.area:String(x.area)===filter.value))&&words.every(w=>norm(x.address).includes(w)));
+   page=Math.min(page,Math.max(0,Math.ceil(filtered.length/40)-1));table.replaceChildren();footer.replaceChildren();
+   const header=el('div',{className:'binding-row binding-head'});header.append(el('span'),el('span',{},'Адрес'),el('span',{},'Участок'));table.append(header);
+   for(const x of filtered.slice(page*40,page*40+40)){
+     const row=el('div',{className:'binding-row'}),original=String(x.area||'');
+     row.classList.toggle('is-changed',draft.has(x.address));
+     const cb=el('input',{type:'checkbox',checked:selected.has(x.address)});cb.setAttribute('aria-label','Выбрать '+x.address);
+     cb.onchange=()=>{if(cb.checked)selected.add(x.address);else selected.delete(x.address);updateSummary()};
+     const label=el('div',{className:'binding-address'},x.address);if(draft.has(x.address))label.append(el('small',{},'Было: '+areaName(original)));
+     const items=[...(!original?[['','Не привязан']]:!valid.includes(original)?[[original,areaName(original)]]:[]),...valid.map(a=>[a,a==='ЧУК'?'ЧУК':'Уч. '+a])];
+     const sel=optionSelect('bindingRow'+rows.indexOf(x),items);sel.setAttribute('aria-label','Участок: '+x.address);sel.value=draft.get(x.address)??original;
+     sel.onchange=()=>{setDraft(x,sel.value);row.classList.toggle('is-changed',draft.has(x.address));label.replaceChildren(document.createTextNode(x.address));if(draft.has(x.address))label.append(el('small',{},'Было: '+areaName(original)));updateSummary()};
+     row.append(cb,label,sel);table.append(row)
+   }
+   footer.append(el('p',{className:'muted'},filtered.length?'Адресов: '+filtered.length+' · страница '+(page+1)+' из '+Math.ceil(filtered.length/40):'Нет совпадений'));
+   if(page>0)btn('Назад',()=>{page--;redraw()},'secondary',footer);
+   if((page+1)*40<filtered.length)btn('Далее',()=>{page++;redraw()},'secondary',footer);
+   updateSummary()
+ }
+ all.onchange=()=>{for(const x of filtered){if(all.checked)selected.add(x.address);else selected.delete(x.address)}redraw()};
+ query.oninput=filter.onchange=()=>{page=0;selected.clear();redraw()};redraw();
+ if(r.history?.length){parent.append(el('h3',{},'История изменений'));for(const h of r.history){const item=el('div',{className:'listitem'},h.address+' · '+(h.time||''));item.append(el('p',{className:'muted'},(h.before?areaName(h.before.area):'Исходная привязка')+' → '+(h.after?areaName(h.after.area):'Исходная привязка')));btn('Вернуть прежнюю привязку',()=>{if(confirm('Восстановить прежнюю привязку?'))return submit({action:'binding_restore',type,historyId:h.id})},'secondary',item);parent.append(item)}}
+}
+async function submitBindingBatch(data){
+ if(bindingSaving)return;
+ bindingSaving=true;
+ try{const j=await api('/api/jobs',data);bindingDraftCount=0;epoch++;clearTimeout(timer);$('result').replaceChildren();activeId=j.id;note('Изменения отправлены роботу.');pollJob(j.id,epoch)}finally{bindingSaving=false}
+}
+async function submit(data){if(!leaveBindingDraft())return;epoch++;clearTimeout(timer);clearNote();$('result').replaceChildren();let e=epoch;let j=await api('/api/jobs',data);if(e!==epoch)return;activeId=j.id;note('Команда принята в очередь.');pollJob(j.id,e)}
 async function openJob(id){navigate('home');epoch++;current='job';syncShell();$('home').classList.add('hidden');$('detail').classList.remove('hidden');$('pageTitle').textContent='Выполнение команды';$('detailIcon').setAttribute('href','#i-report');$('pageInfo').textContent='';$('formArea').replaceChildren();$('result').replaceChildren();clearNote();activeId=id;pollJob(id,epoch)}
 async function pollJob(id,e){if(e!==epoch)return;try{let j=await api('/api/jobs/'+id);if(e!==epoch)return;note(j.message||({queued:'Команда в очереди',running:'Робот выполняет запрос',done:'Готово',review:'Проверьте результат',error:'Ошибка'})[j.status],j.status==='error');if(['queued','running'].includes(j.status)){timer=setTimeout(()=>pollJob(id,e),1800);return}renderJob(j);refresh()}catch(x){if(e===epoch){note(x.message,true);timer=setTimeout(()=>pollJob(id,e),4000)}}}
 function renderJob(j){let parent=$('result');parent.replaceChildren();for(let t of j.messages||[])parent.append(el('div',{className:'listitem'},t));for(let img of j.images||[]){if(!/^[A-Za-z0-9+/=]+$/.test(img.data))continue;const figure=el('figure',{className:'report-image'});const picture=el('img',{className:'image',src:'data:image/png;base64,'+img.data,alt:img.caption});figure.append(el('figcaption',{},img.caption),picture);parent.append(figure);}
 if(j.status==='done'&&j.action==='category_create'&&j.result?.type){btn('Пробный отчёт',async()=>{await refresh();navigate('report',j.result.type)},'primary',parent)}
 if(j.status==='done'&&j.action==='category_skip'){btn('К списку категорий',async()=>{await refresh();navigate('categories')},'secondary',parent)}
 if(j.status==='review'&&j.action==='binding_catalog'){renderCatalog(j,parent)}
-if(j.status==='review'&&j.action==='binding_search'){selection=null;let result=j.result||{},rows=result.rows||[];parent.append(el('p',{},'Найдено адресов: '+rows.length+'. Выберите нужный адрес.'));for(let r of rows){let b=el('button',{className:'choice'},r.address+' · '+(r.area?areaName(r.area):'Без привязки'));b.onclick=()=>{selection=r;parent.querySelectorAll('.choice').forEach(x=>x.classList.toggle('selected',x===b));areas.value='';areaBox.classList.remove('hidden')};parent.append(b)}let areaBox=el('div',{className:'hidden'});parent.append(areaBox);let areas=field('Новый участок',optionSelect('newArea',[['','Выберите участок'],...['1','2','3','4',...(['roof','canopy','water'].includes(result.type)?['ЧУК']:[])].map(a=>[a,areaName(a)])]),areaBox);btn('Подтвердить изменение',async()=>{if(!selection)throw Error('Выберите адрес.');if(!areas.value)throw Error('Выберите новый участок.');if(!confirm(selection.address+' → '+areaName(areas.value)+'?'))return;await submit({action:'binding_save',preview:j.id,address:selection.address,area:areas.value})},'primary',areaBox)}
+if(j.status==='done'&&j.action==='binding_bulk_save'&&j.result?.type){btn('Открыть обновлённый справочник',async()=>{await refresh();navigate('binding',j.result.type)},'primary',parent)}
+if(j.status==='review'&&j.action==='binding_search'){selection=null;let result=j.result||{},rows=result.rows||[];parent.append(el('p',{},'Найдено адресов: '+rows.length+'. Выберите нужный адрес.'));for(let r of rows){let b=el('button',{className:'choice'},r.address+' · '+(r.area?areaName(r.area):'Без привязки'));b.onclick=()=>{selection=r;parent.querySelectorAll('.choice').forEach(x=>x.classList.toggle('selected',x===b));areas.value='';areaBox.classList.remove('hidden')};parent.append(b)}let areaBox=el('div',{className:'hidden'});parent.append(areaBox);let areas=field('Новый участок',optionSelect('newArea',[['','Выберите участок'],...(result.areas||bindingAreasFor(result.type)).map(a=>[a,areaName(a)])]),areaBox);btn('Подтвердить изменение',async()=>{if(!selection)throw Error('Выберите адрес.');if(!areas.value)throw Error('Выберите новый участок.');if(!confirm(selection.address+' → '+areaName(areas.value)+'?'))return;await submit({action:'binding_save',preview:j.id,address:selection.address,area:areas.value})},'primary',areaBox)}
 if(j.status==='review'&&j.action==='assign_preview'){let r=j.result;parent.append(el('p',{},'Новый исполнитель: '+r.executor));for(let t of r.rows||[]){let li=el('div',{className:'listitem'},t.name);li.append(el('small',{},t.status+' · '+t.executor));parent.append(li)}btn('Подтвердить переназначение',async()=>{if(!confirm('Переназначить '+r.rows.length+' задач?'))return;await submit({action:'assign_confirm',preview:j.id})},'primary',parent)}
 }
 $('todayLabel').textContent=new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',weekday:'long',day:'numeric',month:'long'}).format(new Date());document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));$('refresh').addEventListener('click',manualRefresh);setInterval(refresh,6000);
