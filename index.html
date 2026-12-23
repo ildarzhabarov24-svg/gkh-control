@@ -305,7 +305,27 @@ function clearSession(){closeDatePicker();session=null;state=null;quickScheduleP
 function requireConnection(){if(!session)throw Error('Войдите в свою учётную запись в разделе «Связь».')}
 async function auth(path,data){const r=await fetch(endpoint+'/auth/v1/'+path,{method:'POST',headers:{apikey:publicKey,'Content-Type':'application/json'},body:JSON.stringify(data),cache:'no-store',credentials:'omit',redirect:'error'});if(!r.ok){const error=Error(path.includes('refresh_token')?'Не удалось обновить сеанс.':'Не удалось войти. Проверьте email и пароль.');error.status=r.status;throw error}const s=await r.json();if(!s.access_token||!s.refresh_token||!s.user?.id||!Number.isFinite(Number(s.expires_in)))throw Error('Вход не подтверждён.');s.validUntil=Date.now()+Math.max(0,Number(s.expires_in)-90)*1000;return s}
 async function token(){requireConnection();if(Date.now()<session.validUntil)return session.access_token;if(!renewing){const prior=session;renewing=auth('token?grant_type=refresh_token',{refresh_token:prior.refresh_token}).then(s=>{if(session!==prior)throw Error('Сеанс завершён.');session=s;saveSession(s);return s.access_token}).catch(e=>{if(session===prior&&[400,401,403].includes(e.status)){clearSession();navigate('connection');note('Сеанс завершён. Войдите снова.',true)}throw e}).finally(()=>renewing=null)}return renewing}
-async function rest(path,method='GET',body){let jwt=await token();const r=await fetch(endpoint+'/rest/v1/'+path,{method,headers:{apikey:publicKey,Authorization:'Bearer '+jwt,...(body?{'Content-Type':'application/json',Prefer:'return=representation'}:{})},body:body?JSON.stringify(body):undefined,cache:'no-store',credentials:'omit',redirect:'error'});if(!r.ok)throw Object.assign(Error(r.status===401?'Сеанс истёк. Войдите снова.':r.status===403?'Нет доступа к панели.':'Ошибка облака: HTTP '+r.status),{httpStatus:r.status});return r.status===204?[]:r.json()}
+const waitNetwork=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function transient(e){return e?.network===true||e instanceof TypeError||e?.name==='AbortError'||[408,425,429,500,502,503,504].includes(e?.httpStatus)}
+function assertOwner(owner){if(!owner||session?.user?.id!==owner)throw Error('Сеанс изменился. Команда остановлена.')}
+async function restOnce(path,method='GET',body,owner=session?.user?.id){
+ assertOwner(owner);const jwt=await token();assertOwner(owner);
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),35000);
+ try{
+  const r=await fetch(endpoint+'/rest/v1/'+path,{method,headers:{apikey:publicKey,Authorization:'Bearer '+jwt,...(body?{'Content-Type':'application/json',Prefer:'return=representation'}:{})},body:body?JSON.stringify(body):undefined,cache:'no-store',credentials:'omit',redirect:'error',signal:controller.signal});
+  if(!r.ok)throw Object.assign(Error(r.status===401?'Сеанс истёк. Войдите снова.':r.status===403?'Нет доступа к панели.':'Ошибка облака: HTTP '+r.status),{httpStatus:r.status});
+  if(r.status===204)return [];try{return await r.json()}catch(e){throw Object.assign(Error('Ответ облака не удалось прочитать.'),{network:true})}
+ }catch(e){if(e instanceof TypeError||e.name==='AbortError')throw Object.assign(Error('Связь с облаком прервана или ответ задерживается.'),{network:true});throw e}
+ finally{clearTimeout(timeout)}
+}
+async function rest(path,method='GET',body){
+ const owner=session?.user?.id;
+ for(let attempt=0;;attempt++){
+  assertOwner(owner);
+  try{return await restOnce(path,method,body,owner)}
+  catch(e){if(method!=='GET'||!transient(e)||attempt>=1)throw e;await waitNetwork(e.httpStatus===429?5000:1000)}
+ }
+}
 // Passkeys: use the browser's native WebAuthn JSON API and Supabase Auth.
 // No passwords, biometric data or private keys are stored by this integration.
 let authActionPending=false;
@@ -350,10 +370,82 @@ async function runPasskey(registration){
   session=result;saveSession(session);await refresh();navigate(session?'home':'connection');
  }finally{authActionPending=false}
 }
-function summary(j){return {id:j.id,action:j.body?.action==='binding_save'&&j.body?.bulk===true?'binding_bulk_save':j.body?.action||j.document?.action,type:j.body?.type||j.document?.type||'',status:j.status,message:j.message||'',updated:j.updated||'',created:new Date(j.created).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})}}
-function sameJobBody(a,b){
- const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
- return JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
+function summary(j){return {id:j.id,body:j.body,action:j.body?.action==='binding_save'&&j.body?.bulk===true?'binding_bulk_save':j.body?.action||j.document?.action,type:j.body?.type||j.document?.type||'',status:j.status,message:j.message||'',updated:j.updated||'',created:new Date(j.created).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})}}
+function canonicalJob(v){return Array.isArray(v)?v.map(canonicalJob):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonicalJob(v[k])])):v}
+function sameJobBody(a,b){return JSON.stringify(canonicalJob(a))===JSON.stringify(canonicalJob(b))}
+const pendingJobs=new Map(),sendingJobs=new Map();
+async function jobKey(owner,body){
+ const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(canonicalJob(body))));
+ return 'gkh-control.pending.v2:'+endpoint+':'+owner+':'+Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+}
+function readPending(key){
+ if(pendingJobs.has(key))return pendingJobs.get(key);
+ try{const p=JSON.parse(sessionStorage.getItem(key)||'null');if(p&&/^[a-f0-9]{32}$/.test(p.id)&&Number.isFinite(p.at))return p}catch{}
+ return null;
+}
+function savePending(key,p){pendingJobs.set(key,p);try{sessionStorage.setItem(key,JSON.stringify(p))}catch{}}
+function clearPending(key){pendingJobs.delete(key);try{sessionStorage.removeItem(key)}catch{}}
+function uncertainJob(){return Object.assign(Error('Нет подтверждения от облака. Нажмите ту же кнопку ещё раз: повтор будет с прежним ID, без дубликата.'),{uncertain:true})}
+async function findExistingJob(owner,id,body){
+ assertOwner(owner);
+ const rows=await restOnce('gkh_jobs?id=eq.'+id+'&select=id,body','GET',undefined,owner);
+ if(!Array.isArray(rows))throw uncertainJob();
+ if(!rows.length)return false;
+ if(rows[0].id!==id||!sameJobBody(rows[0].body,body))throw Error('ID команды занят другой записью. Повтор остановлен.');
+ return true;
+}
+async function deliverJob(owner,key,body,pending){
+ let ambiguous=Boolean(pending);
+ if(pending){
+  let missing=false;
+  try{if(await findExistingJob(owner,pending.id,body)){clearPending(key);return {id:pending.id}}missing=true}
+  catch(e){if(!transient(e))throw e}
+  if(Date.now()-pending.at>15*60000){
+   if(missing)clearPending(key);
+   throw Error('Предыдущая отправка устарела. Проверьте историю и MAX. Автоматический повтор остановлен.');
+  }
+ }
+ const latest=await api('/api/state');assertOwner(owner);
+ const active=latest.jobs.find(j=>['queued','running'].includes(j.status)&&sameJobBody(j.body,body));
+ if(active&&!pending)return {id:active.id};
+ validateNewJob(latest,body);
+ if(!pending){
+  pending={id:Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''),at:Date.now()};
+  savePending(key,pending);
+ }
+ const id=pending.id;
+ for(let attempt=0;attempt<4;attempt++){
+  assertOwner(owner);
+  try{
+   const rows=await restOnce('gkh_jobs','POST',{id,body},owner);
+   assertOwner(owner);if(rows?.[0]?.id===id){clearPending(key);return {id}}
+   ambiguous=true;
+  }catch(e){
+   if(!transient(e)&&e.httpStatus!==409){
+    if(!ambiguous){clearPending(key);throw e}
+    throw uncertainJob();
+   }
+   ambiguous=true;
+  }
+  try{if(await findExistingJob(owner,id,body)){clearPending(key);return {id}}}
+  catch(e){if(!transient(e))throw e}
+  if(attempt<3)await waitNetwork([1500,3500,7500][attempt]);
+ }
+ throw uncertainJob();
+}
+async function sendJob(body){
+ const owner=session?.user?.id;assertOwner(owner);
+ const lockKey=owner+':'+JSON.stringify(canonicalJob(body));
+ if(sendingJobs.has(lockKey))return sendingJobs.get(lockKey);
+ const task=(async()=>{const key=await jobKey(owner,body);assertOwner(owner);return deliverJob(owner,key,body,readPending(key))})();
+ sendingJobs.set(lockKey,task);
+ try{return await task}finally{if(sendingJobs.get(lockKey)===task)sendingJobs.delete(lockKey)}
+}
+function validateNewJob(latest,body){
+if(!latest.online)throw Error('Компьютер не на связи. Команда не отправлена.');if(staleRobot(latest))throw Error('Облако на связи, но робот не обновляет состояние. Команда не отправлена.');if((['category_create','category_skip','binding_catalog','binding_restore'].includes(body.action)||String(body.type||'').startsWith('custom'))&&latest.catalogVersion!==32)throw Error('Запустите v32 на рабочем ПК.'); if(Object.hasOwn(body,'recipient')&&latest.recipientVersion!==31)throw Error('Для выбора получателя запустите скрипт v31 на компьютере. Команда не отправлена.'); if(body.action==='report'&&latest.reportDateVersion!==29)throw Error('Для выбора даты обновите скрипт на компьютере до v29. Отчёт не запущен.'); if(body.action==='schedule'&&Object.hasOwn(body,'dateMode')&&latest.scheduleDateVersion!==30)throw Error('Для сохранения даты назначения запустите новый скрипт v30 на компьютере.');
+   if(body.action==='remaining'&&latest.remainingDateVersion!==1)throw Error('Обновите скрипт на рабочем ПК для выбора даты остатка. Команда не отправлена.');
+   if(body.action==='binding_save'&&body.bulk===true&&latest.bulkBindingVersion!==1)throw Error('Для массового редактирования обновите скрипт на ПК.');
+   if(latest.jobs.filter(j=>['queued','running'].includes(j.status)).length>=10)throw Error('Очередь занята. Дождитесь выполнения.');
 }
 async function api(path,body){
  requireConnection();
@@ -362,22 +454,7 @@ async function api(path,body){
    const row=rows[0];return {...(row?.document||{}),online:Boolean(row?.document?.online&&Date.now()-Date.parse(row.heartbeat)<60000),jobs:jobs.map(summary)};
  }
  if(path==='/api/jobs'&&body){
-   const latest=await api('/api/state');if(!latest.online)throw Error('Компьютер не на связи. Команда не отправлена.');if(staleRobot(latest))throw Error('Облако на связи, но робот не обновляет состояние. Команда не отправлена.');if((['category_create','category_skip','binding_catalog','binding_restore'].includes(body.action)||String(body.type||'').startsWith('custom'))&&latest.catalogVersion!==32)throw Error('Запустите v32 на рабочем ПК.'); if(Object.hasOwn(body,'recipient')&&latest.recipientVersion!==31)throw Error('Для выбора получателя запустите скрипт v31 на компьютере. Команда не отправлена.'); if(body.action==='report'&&latest.reportDateVersion!==29)throw Error('Для выбора даты обновите скрипт на компьютере до v29. Отчёт не запущен.'); if(body.action==='schedule'&&Object.hasOwn(body,'dateMode')&&latest.scheduleDateVersion!==30)throw Error('Для сохранения даты назначения запустите новый скрипт v30 на компьютере.');
-   if(body.action==='remaining'&&latest.remainingDateVersion!==1)throw Error('Обновите скрипт на рабочем ПК для выбора даты остатка. Команда не отправлена.');
-   if(body.action==='binding_save'&&body.bulk===true&&latest.bulkBindingVersion!==1)throw Error('Для массового редактирования обновите скрипт на ПК.');
-   if(latest.jobs.filter(j=>['queued','running'].includes(j.status)).length>=10)throw Error('Очередь занята. Дождитесь выполнения.');
-   const bytes=crypto.getRandomValues(new Uint8Array(16));const id=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
-   let rows;
-   try{rows=await rest('gkh_jobs','POST',{id,body})}
-   catch(e){
-     if(e.httpStatus!==409)throw e;
-     // A retransmitted POST can conflict with the already accepted command.
-     // Reconcile that exact ID and payload; never enqueue another command.
-     const existing=await rest('gkh_jobs?id=eq.'+id+'&select=id,body');
-     if(existing[0]?.id!==id||!sameJobBody(existing[0].body,body))throw e;
-     return {id};
-   }
-   if(rows[0]?.id!==id)throw Error('Команда не подтверждена сервером.');return {id};
+   return sendJob(body);
  }
  if(/^\/api\/jobs\/[a-f0-9]{32}$/.test(path)){
    const id=path.split('/').pop();const rows=await rest('gkh_jobs?id=eq.'+id+'&select=id,body,status,created,document');const j=rows[0];if(!j)throw Error('Запрос не найден.');
@@ -764,9 +841,9 @@ async function submitBindingBatch(data){
  bindingSaving=true;
  try{const j=await api('/api/jobs',data);bindingDraftCount=0;epoch++;clearTimeout(timer);$('result').replaceChildren();activeId=j.id;note('Изменения отправлены роботу.');pollJob(j.id,epoch)}finally{bindingSaving=false}
 }
-async function submit(data){if(!leaveBindingDraft())return;epoch++;clearTimeout(timer);clearNote();$('result').replaceChildren();let e=epoch;let j=await api('/api/jobs',data);if(e!==epoch)return;activeId=j.id;note('Команда принята в очередь.');pollJob(j.id,e)}
+async function submit(data){if(!leaveBindingDraft())return;epoch++;clearTimeout(timer);clearNote();$('result').replaceChildren();let e=epoch;note('Отправляем команду. При сбое связи повторим автоматически.');let j=await api('/api/jobs',data);if(e!==epoch)return;activeId=j.id;note('Команда принята в очередь.');pollJob(j.id,e)}
 async function openJob(id){navigate('home');epoch++;current='job';syncShell();$('home').classList.add('hidden');$('detail').classList.remove('hidden');$('pageTitle').textContent='Выполнение команды';$('detailIcon').setAttribute('href','#i-report');$('pageInfo').textContent='';$('formArea').replaceChildren();$('result').replaceChildren();clearNote();activeId=id;pollJob(id,epoch)}
-async function pollJob(id,e){if(e!==epoch)return;try{let j=await api('/api/jobs/'+id);if(e!==epoch)return;note(j.message||({queued:'Команда в очереди',running:'Робот выполняет запрос',done:'Готово',review:'Проверьте результат',error:'Ошибка'})[j.status],j.status==='error');if(['queued','running'].includes(j.status)){if(j.status==='running'&&staleRobot(state))note('Облако на связи, но робот давно не обновляет состояние. Последний этап: '+(j.message||'неизвестен'),true);timer=setTimeout(()=>pollJob(id,e),3000);return}renderJob(j);refresh()}catch(x){if(e===epoch){note(x.message,true);timer=setTimeout(()=>pollJob(id,e),4000)}}}
+async function pollJob(id,e){if(e!==epoch)return;try{let j=await api('/api/jobs/'+id);if(e!==epoch)return;note(j.message||({queued:'Команда в очереди',running:'Робот выполняет запрос',done:'Готово',review:'Проверьте результат',error:'Ошибка'})[j.status],j.status==='error');if(['queued','running'].includes(j.status)){if(j.status==='running'&&staleRobot(state))note('Облако на связи, но робот давно не обновляет состояние. Последний этап: '+(j.message||'неизвестен'),true);timer=setTimeout(()=>pollJob(id,e),3000);return}renderJob(j);refresh()}catch(x){if(e===epoch){note('Не удалось обновить статус. Команда не отменена; повторяем проверку. '+x.message,true);timer=setTimeout(()=>pollJob(id,e),6000)}}}
 function renderJob(j){let parent=$('result');parent.replaceChildren();for(let t of j.messages||[])parent.append(el('div',{className:'listitem'},t));for(let img of j.images||[]){if(!/^[A-Za-z0-9+/=]+$/.test(img.data))continue;const figure=el('figure',{className:'report-image'});const picture=el('img',{className:'image',src:'data:image/png;base64,'+img.data,alt:img.caption});figure.append(el('figcaption',{},img.caption),picture);parent.append(figure);}
 if(j.status==='done'&&j.action==='category_create'&&j.result?.type){btn('Пробный отчёт',async()=>{await refresh();navigate('report',j.result.type)},'primary',parent)}
 if(j.status==='done'&&j.action==='category_skip'){btn('К списку категорий',async()=>{await refresh();navigate('categories')},'secondary',parent)}
